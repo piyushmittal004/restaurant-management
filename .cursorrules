@@ -1,0 +1,21 @@
+# Restaurant management
+
+Read these before changing the product:
+
+1. `docs/HANDOVER.md`
+2. `docs/PRD.md`
+3. `docs/ARCHITECTURE.md`
+4. `docs/TASKS.md`
+5. `docs/DESIGN_SYSTEM.md`
+
+The app replaces the manager's paper day: purchase-order photo, vendor-bill photos, expense-sheet photo, staff, and attendance. Kitchen staff have no login. Vendors stay on WhatsApp.
+
+Do not add a guest POS, kitchen display, floor plan, or WhatsApp inbox. Those layouts are open in the design system and have no API.
+
+Do not store an Aadhaar number. The staff record has a submitted yes/no only.
+
+Do not OCR a photo unless the task asks for reading. Uploads store the image and queue an extraction job.
+
+Attendance is editable on that calendar day in Asia/Kolkata. A missed day is reopened only by an admin. A week is Monday to Sunday. One weekly off on the dedicated day is blue. Any other weekly off that week is red.
+
+API error text stays English. The site translates it. Prices, vendor edits, cutoffs, and reopening a day are admin-only.

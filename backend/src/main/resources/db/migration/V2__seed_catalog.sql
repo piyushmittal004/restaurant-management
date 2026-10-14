@@ -1,0 +1,98 @@
+insert into form_sections (id, code, name, sort_order) values
+	(1, 'vegetables', 'Vegetables', 1),
+	(2, 'chickens', 'Chickens', 2),
+	(3, 'mutton', 'Mutton', 3),
+	(4, 'fish', 'Fish', 4),
+	(5, 'other_items', 'Other items', 5),
+	(6, 'dairy', 'Dairy', 6),
+	(7, 'beverages', 'Beverages', 7),
+	(8, 'housekeeping', 'Housekeeping', 8);
+
+select setval('form_sections_id_seq', (select max(id) from form_sections));
+
+insert into catalog_items (section_id, name, unit, sort_order) values
+	(1, 'आलू', 'kg', 1),
+	(1, 'प्याज', 'kg', 2),
+	(1, 'टमाटर', 'kg', 3),
+	(1, 'लहसुन छिला', 'kg', 4),
+	(1, 'अदरक', 'kg', 5),
+	(1, 'हरा धनिया', 'kg', 6),
+	(1, 'पुदीना', 'kg', 7),
+	(1, 'हरी मिर्च', 'kg', 8),
+	(1, 'पालक', 'kg', 9),
+	(1, 'शिमला मिर्च', 'kg', 10),
+	(1, 'बीन्स', 'kg', 11),
+	(1, 'गाजर', 'kg', 12),
+	(1, 'नींबू', 'kg', 13),
+	(1, 'फूल गोभी', 'kg', 14),
+	(1, 'पत्ता गोभी', 'kg', 15),
+	(1, 'मशरूम', 'kg', 16),
+	(1, 'चुकंदर', 'kg', 17),
+	(1, 'खीरा', 'kg', 18),
+	(1, 'लाल शिमला', 'pc', 19),
+	(1, 'पीली शिमला', 'pc', 20),
+	(1, 'Sarso saag', 'kg', 21),
+	(1, 'स्टॉक सब्जी mix', 'kg', 22),
+	(1, 'Bhatuya', 'kg', 23),
+	(1, 'Soya saag', 'kg', 24),
+	(1, 'हरा प्याज', 'kg', 25),
+	(1, 'कच्चा पपीता', 'kg', 26),
+	(1, 'सिरका प्याज', 'kg', 27),
+	(2, 'T CHICKEN', 'kg', 1),
+	(2, 'T CHICKEN B/L', 'kg', 2),
+	(2, 'CHICKEN BREST', 'kg', 3),
+	(2, 'CHICKEN TANGDI', 'kg', 4),
+	(2, 'CHICKEN WINGS', 'kg', 5),
+	(2, 'CHICKEN THAI K/L', 'kg', 6),
+	(2, 'CHICKEN HADDI', 'kg', 7),
+	(3, 'मटन कट', 'kg', 1),
+	(3, 'मटन बरो', 'kg', 2),
+	(3, 'मटन बोनलेस', 'kg', 3),
+	(3, 'मटन फट', 'kg', 4),
+	(3, 'भेजा', 'kg', 5),
+	(3, 'करहजों', 'kg', 6),
+	(4, 'मछली', 'kg', 1),
+	(5, 'Gas Cylinder', 'pc', 1),
+	(5, 'Coal (Koyla)', 'kg', 2),
+	(5, 'Atta', 'kg', 3),
+	(5, 'Maida', 'kg', 4),
+	(5, 'Surf', 'pc', 5),
+	(5, 'Rumali', 'pc', 6),
+	(6, 'Malai Paneer', 'kg', 1),
+	(6, 'Amul Cream', 'kg', 2),
+	(6, 'Amul Butter', 'kg', 3),
+	(6, 'Amul Chees', 'tin', 4),
+	(6, 'Curd', 'kg', 5),
+	(6, 'Soya chaap', 'kg', 6),
+	(6, 'Khoya', 'kg', 7),
+	(6, 'FC Milk', 'ltr', 8),
+	(6, 'Frozen Corn', 'kg', 9),
+	(6, 'Safal Pea', 'g', 10),
+	(6, 'Zambo Bread', 'pc', 11),
+	(6, 'Noodals', 'kg', 12),
+	(6, 'Staff paneer', 'kg', 13),
+	(6, 'Egg', 'pc', 14),
+	(7, 'Water', 'pc', 1),
+	(7, 'Soda', 'pc', 2),
+	(7, 'Cold drinks', 'pc', 3),
+	(7, 'Kaju', 'pc', 5),
+	(7, 'Mango Flavour', 'pc', 6),
+	(7, 'Gulab Jamun', 'pc', 7),
+	(8, 'Phenyl', 'pc', 1),
+	(8, 'Hand wash', 'pc', 2),
+	(8, 'Juna', 'pc', 3),
+	(8, 'Pochha', 'pc', 4),
+	(8, 'Floor Cleaner', 'pc', 5),
+	(8, 'Surf', 'pc', 6),
+	(8, 'Duster', 'pc', 7);
+
+insert into item_aliases (catalog_item_id, alias, source)
+select id, 'paneer', 'seed' from catalog_items where name = 'Malai Paneer';
+insert into item_aliases (catalog_item_id, alias, source)
+select id, 'cream', 'seed' from catalog_items where name = 'Amul Cream';
+insert into item_aliases (catalog_item_id, alias, source)
+select id, 'curd', 'seed' from catalog_items where name = 'Curd';
+insert into item_aliases (catalog_item_id, alias, source)
+select id, 'khoya', 'seed' from catalog_items where name = 'Khoya';
+insert into item_aliases (catalog_item_id, alias, source)
+select id, 'milk', 'seed' from catalog_items where name = 'FC Milk';

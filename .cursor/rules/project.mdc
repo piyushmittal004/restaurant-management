@@ -1,0 +1,22 @@
+---
+description: Product boundaries and where the handoff docs live
+alwaysApply: true
+---
+
+# Project handoff
+
+Read `docs/HANDOVER.md`, then `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TASKS.md`, and `docs/DESIGN_SYSTEM.md` before changing behavior.
+
+This app is the manager's paper day: purchase-order photo, vendor bills, expense sheet, staff, and attendance. Kitchen has no login. Vendors stay on WhatsApp.
+
+Do not build a guest POS, kitchen display, floor plan, or WhatsApp inbox. Do not store an Aadhaar number. Do not OCR an upload unless the task asks for reading.
+
+Attendance edits are allowed on that Asia/Kolkata calendar day. Only an admin reopens a missed day. One weekly off on the dedicated Monday–Sunday day is valid. Any other weekly off that week is invalid.
+
+```java
+// BAD: saving the Aadhaar number
+staff.setAadhaarNumber(request.aadhaar());
+
+// GOOD: the column is a boolean
+staff.setAadhaarSubmitted(request.aadhaarSubmitted());
+```

@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: restaurant-management
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/restaurant_management}
+    username: ${DATABASE_USERNAME:restaurant}
+    password: ${DATABASE_PASSWORD:restaurant}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: Asia/Kolkata
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-change-me-please-use-32b}
+    ttl-hours: 12
+  storage:
+    dir: ${STORAGE_DIR:storage}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
