@@ -3,8 +3,8 @@ spring:
     name: restaurant-management
   datasource:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/restaurant_management}
-    username: ${DATABASE_USERNAME:restaurant}
-    password: ${DATABASE_PASSWORD:restaurant}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:Piyush9@}
   jpa:
     open-in-view: false
     hibernate:
@@ -15,6 +15,9 @@ spring:
     multipart:
       max-file-size: 10MB
       max-request-size: 12MB
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
 
 server:
   port: 8080
