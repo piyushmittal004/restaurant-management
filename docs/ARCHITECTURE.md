@@ -14,7 +14,7 @@ The site proxies `/api` and `/actuator` to port 8080. The browser never talks to
 
 ## API
 
-Stateless HS256 JWT, BCrypt passwords, method security. CORS allows `http://localhost:5173` only.
+Stateless HS256 JWT, BCrypt passwords, method security. CORS allows `http://localhost:5173` and `https://frontend.piyush-mittal004.workers.dev`. The production site calls the API origin in `frontend/.env.production` (`VITE_API_URL`). Local `npm run dev` leaves that unset and proxies `/api` to port 8080.
 
 Public: `POST /api/auth/login`, `GET /api/health`, actuator health. Everything else needs `Authorization: Bearer`. A 401 means sign in again. A 403 means the role cannot do that. Error JSON is `{ "message": "..." }` in English. The site translates known messages.
 

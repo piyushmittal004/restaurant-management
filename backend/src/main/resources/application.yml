@@ -2,9 +2,9 @@ spring:
   application:
     name: restaurant-management
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/restaurant_management}
-    username: ${DATABASE_USERNAME:postgres}
-    password: ${DATABASE_PASSWORD:Piyush9@}
+    url: ${DATABASE_URL:jdbc:postgresql://ep-curly-firefly-biv7wpvy-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb}
+    username: ${DATABASE_USERNAME:neondb_owner}
+    password: ${DATABASE_PASSWORD:npg_VSmb8NlAEet3}
   jpa:
     open-in-view: false
     hibernate:

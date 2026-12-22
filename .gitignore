@@ -6,3 +6,6 @@ backend/build
 backend/.gradle
 backend/storage
 storage
+.neon
+node_modules/
+.env.local

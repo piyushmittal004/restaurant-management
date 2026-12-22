@@ -1,4 +1,9 @@
 const SESSION_KEY = "restaurant.session";
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+function apiUrl(path) {
+  return `${API_BASE}${path}`;
+}
 
 export function getSession() {
   const raw = sessionStorage.getItem(SESSION_KEY);
@@ -29,7 +34,7 @@ async function request(path, options = {}) {
   if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(path, { ...options, headers });
+  const response = await fetch(apiUrl(path), { ...options, headers });
   if (response.status === 401 && !path.startsWith("/api/auth/login")) {
     clearSession();
   }
@@ -127,7 +132,7 @@ export async function loadImage(id) {
   if (session?.token) {
     headers.set("Authorization", `Bearer ${session.token}`);
   }
-  const response = await fetch(`/api/images/${id}`, { headers });
+  const response = await fetch(apiUrl(`/api/images/${id}`), { headers });
   if (!response.ok) {
     throw new Error("Could not load the photo");
   }
