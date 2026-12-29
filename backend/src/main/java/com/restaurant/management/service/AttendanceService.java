@@ -2,14 +2,18 @@ package com.restaurant.management.service;
 
 import com.restaurant.management.domain.AttendanceMark;
 import com.restaurant.management.domain.AttendanceStatus;
+import com.restaurant.management.domain.Role;
 import com.restaurant.management.domain.StaffMember;
 import com.restaurant.management.domain.UserAccount;
 import com.restaurant.management.repository.AttendanceRepository;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,10 +33,10 @@ public class AttendanceService {
 	}
 
 	@Transactional(readOnly = true)
-	public DayBoard day(LocalDate date) {
+	public DayBoard day(LocalDate date, UserAccount actor) {
 		List<StaffMember> working = staff.employedOn(date);
 		List<MarkView> marks = views(date, date);
-		return new DayBoard(windows.status(date).attendanceOpen(), working, marks);
+		return new DayBoard(windows.attendanceOpenFor(date, actor), working, marks);
 	}
 
 	@Transactional(readOnly = true)
@@ -45,17 +49,43 @@ public class AttendanceService {
 
 	@Transactional
 	public MarkView save(Long staffId, LocalDate date, String statusCode, BigDecimal overtimeHours, UserAccount actor) {
-		windows.requireAttendance(date);
+		windows.requireAttendance(date, actor);
 		StaffMember member = staff.require(staffId);
 		if (!member.employedOn(date)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That staff was not working on that day");
 		}
 		AttendanceStatus status = AttendanceStatus.fromCode(statusCode);
 		BigDecimal overtime = normalizeOvertime(overtimeHours);
-		AttendanceMark mark = attendance.findByStaffIdAndBusinessDate(staffId, date)
-			.orElseGet(() -> attendance.save(new AttendanceMark(member, date, status, overtime, actor)));
-		mark.revise(status, overtime, actor);
+		AttendanceMark mark = attendance.findByStaffIdAndBusinessDate(staffId, date).orElse(null);
+		if (mark == null) {
+			try {
+				mark = attendance.saveAndFlush(new AttendanceMark(member, date, status, overtime, actor));
+			} catch (DataIntegrityViolationException exception) {
+				throw alreadySubmitted();
+			}
+		} else if (actor.getRole() != Role.ADMIN) {
+			throw alreadySubmitted();
+		} else {
+			mark.revise(status, overtime, actor);
+		}
 		return toView(mark, toneFor(mark));
+	}
+
+	@Transactional
+	public List<MarkView> submit(LocalDate date, List<Entry> entries, UserAccount actor) {
+		windows.requireAttendance(date, actor);
+		Set<Long> seen = new HashSet<>();
+		for (Entry entry : entries) {
+			if (!seen.add(entry.staffId())) {
+				throw alreadySubmitted();
+			}
+			save(entry.staffId(), date, entry.status(), entry.overtimeHours(), actor);
+		}
+		return views(date, date);
+	}
+
+	private static ResponseStatusException alreadySubmitted() {
+		return new ResponseStatusException(HttpStatus.CONFLICT, "This attendance is already submitted. Only an admin can change it.");
 	}
 
 	private List<MarkView> views(LocalDate from, LocalDate to) {
@@ -111,6 +141,9 @@ public class AttendanceService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter the overtime hours");
 		}
 		return overtimeHours;
+	}
+
+	public record Entry(Long staffId, String status, BigDecimal overtimeHours) {
 	}
 
 	public record DayBoard(boolean open, List<StaffMember> staff, List<MarkView> marks) {

@@ -3,9 +3,11 @@ import { getSession } from "../api/client.js";
 import AdminHomePage from "../pages/AdminHomePage.jsx";
 import AttendanceDayPage from "../pages/AttendanceDayPage.jsx";
 import AttendanceMonthPage from "../pages/AttendanceMonthPage.jsx";
+import DutyRosterPage from "../pages/DutyRosterPage.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
 import ManagerHomePage from "../pages/ManagerHomePage.jsx";
 import RosterPage from "../pages/RosterPage.jsx";
+import SalaryPage from "../pages/SalaryPage.jsx";
 import StaffPage from "../pages/StaffPage.jsx";
 
 function RequireAuth({ children, role }) {
@@ -75,6 +77,22 @@ export default function AppRoutes() {
         element={
           <RequireAuth>
             <RosterPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/duty-roster"
+        element={
+          <RequireAuth>
+            <DutyRosterPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/salary"
+        element={
+          <RequireAuth role="ADMIN">
+            <SalaryPage />
           </RequireAuth>
         }
       />

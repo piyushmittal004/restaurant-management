@@ -226,7 +226,6 @@ export default function AdminHomePage({ screen }) {
           <select value={reopen.scope} onChange={(event) => setReopen({ ...reopen, scope: event.target.value })}>
             <option value="PURCHASE_ORDER">{t("purchaseOrder")}</option>
             <option value="BILL">{t("vendorBills")}</option>
-            <option value="ATTENDANCE">{t("attendance")}</option>
           </select>
         </label>
         <label>

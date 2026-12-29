@@ -20,13 +20,13 @@ Working screens:
 
 - Purchase order, vendor bills, expense sheet
 - Staff, with Working and Left filters
-- Attendance day view, and a Month switch on that screen
-- Roster
-- Admin: prices, vendors, section owner, daily cutoffs
+- Attendance day view, and a Month switch on that screen with an Anomalies tab
+- Roster and duty roster
+- Admin: salary, prices, vendors, section owner, daily cutoffs
 - English and Hindi from the top-right switch
-- Copy attendance, or open WhatsApp with that text
+- Copy attendance as text, or share it to WhatsApp as a photo
 
-Attendance can be marked only on that Asia/Kolkata calendar day. An admin reopens a missed day. A week is Monday to Sunday. One weekly off on the dedicated day is blue. A weekly off on another day, or more than one in that week, is red. Aadhaar is yes or no. Do not store the number.
+A manager can submit attendance only on that Asia/Kolkata calendar day, and a submitted mark cannot be changed by the manager. Only an admin changes submitted attendance or marks a past day. Only an admin adds, edits, or removes staff. A week is Monday to Sunday. One weekly off on the dedicated day is blue. A weekly off on another day, or more than one in that week, is red. Aadhaar is yes or no. Do not store the number.
 
 Open work is listed in `docs/TASKS.md`. Do not start it unless the user asks. Guest orders, a kitchen display, a floor plan, and a WhatsApp inbox are specified in the design system and are not built.
 
@@ -52,7 +52,7 @@ You are picking up the restaurant management app in this workspace. Read HANDOVE
 
 This app is the manager's paper day: one purchase-order photo per date, vendor bill photos, one expense-sheet photo on the day it is dated, staff, and attendance. Admin also sets prices, vendors, section owners, and cutoffs. Kitchen has no login. Vendors stay on WhatsApp. Photos are stored and queued. Do not OCR them unless I ask.
 
-Attendance is editable only on that Asia/Kolkata day. Only an admin reopens a missed day. A week is Monday to Sunday. One weekly off on the dedicated day is blue. Any other weekly off that week is red. Aadhaar is a boolean. Never store the number.
+A manager can submit attendance only on that Asia/Kolkata calendar day, and a submitted mark cannot be changed by the manager. Only an admin changes submitted attendance or marks a past day. Only an admin adds, edits, or removes staff. A week is Monday to Sunday. One weekly off on the dedicated day is blue. Any other weekly off that week is red. Aadhaar is a boolean. Never store the number.
 
 Do not build a guest POS, kitchen display, floor plan, or WhatsApp inbox. Do not start the open items in docs/TASKS.md unless I ask for one.
 

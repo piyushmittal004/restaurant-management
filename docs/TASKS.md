@@ -11,11 +11,17 @@ Done means the behavior is in the running app. Open means it was agreed and not 
 - Photos stored and an extraction job queued. No reader
 - Vendor create and edit. Prices and old bills stay on the same vendor
 - Section owner, raw-material price with an effective date, daily cutoffs
-- Admin reopen for purchase order, bills, and attendance
+- Admin reopen for purchase order and bills
 - Staff add, edit, remove, Working and Left filters
+- Staff department, with designation choices for that department and Add new on both
 - Attendance day view, month view switched from attendance, roster
+- Staff duty timings and a duty roster screen, separate from attendance
 - Weekly-off blue and red, overtime hours
-- Copy attendance, or open WhatsApp with that text
+- Color for every attendance status
+- Monthly salary report for the admin
+- Anomalies tab on the attendance month view
+- Copy attendance as text, or share it to WhatsApp as a photo
+- Admin-only staff changes; manager submits today's attendance once, and only an admin changes submitted or past attendance
 - Design system applied to the screens that exist
 
 ## Open

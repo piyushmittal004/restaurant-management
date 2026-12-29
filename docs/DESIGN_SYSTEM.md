@@ -53,6 +53,18 @@ Weekly off, already a product rule, is separate from order status:
 | Blue `#1d4ed8` | Valid | The only weekly off that week, on the dedicated day |
 | Red `#b91c1c` | Invalid | Weekly off on another day, or more than one weekly off that week |
 
+Other attendance marks:
+
+| Mark | Fill | Text |
+| --- | --- | --- |
+| P present | `#dcfce7` | `#166534` |
+| A absent | `#fee2e2` | `#991b1b` |
+| H half day | `#fef3c7` | `#92400e` |
+| L leave | `#ede9fe` | `#5b21b6` |
+| OT overtime | `#ccfbf1` | `#115e59` |
+
+An invalid weekly off is written `W!` so it differs from absent. On the day view the chosen status is filled with its solid color. The same colors are in `frontend/src/attendanceColors.js` and `frontend/src/index.css`.
+
 The letter stays in the cell. Color is not the only signal.
 
 Reserved for surfaces that are not built yet:
@@ -80,7 +92,7 @@ Body text on fields is 16px so a phone does not zoom the page when a field is fo
 
 ## Motion
 
-Page content fades and rises 8px in 180ms. The menu slides in from the left in 200ms. Skeletons shimmer instead of showing a spinner. A successful save raises a toast at the top center. Marking attendance updates the selected status immediately, then keeps the server result or restores the previous mark if the save fails.
+Page content fades and rises 8px in 180ms. The menu slides in from the left in 200ms. Skeletons shimmer instead of showing a spinner. A successful save raises a toast at the top center. For an admin, marking attendance updates the selected status immediately, then keeps the server result or restores the previous mark if the save fails. For a manager, choices stay on the screen until the sticky Submit attendance button is pressed and confirmed. Submitted cards are disabled and labelled Submitted. The staff form and its Edit and Remove actions are shown only to an admin.
 
 If the system asks for reduced motion, these movements are skipped.
 
@@ -122,4 +134,4 @@ A grid of tables, not a drawing tool, until a real floor plan is stored. Vacant 
 
 ### WhatsApp hub
 
-Message cards with the vendor or guest name, a preview, and a delivery badge. Quick replies are 44px chips. A failed send offers resend. Incoming messages would toast with the Incoming token. Vendor phone numbers and the WhatsApp destination on a vendor record stay where they are today. There is no message thread in the app. Attendance can be copied, or opened in WhatsApp, as the text of the day or month on screen.
+Message cards with the vendor or guest name, a preview, and a delivery badge. Quick replies are 44px chips. A failed send offers resend. Incoming messages would toast with the Incoming token. Vendor phone numbers and the WhatsApp destination on a vendor record stay where they are today. There is no message thread in the app. Attendance for the day or month on screen can be copied as text, or shared to WhatsApp as a photo.

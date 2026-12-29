@@ -3,6 +3,7 @@ package com.restaurant.management.service;
 import com.restaurant.management.domain.AppSetting;
 import com.restaurant.management.domain.AuditEvent;
 import com.restaurant.management.domain.OperatingDay;
+import com.restaurant.management.domain.Role;
 import com.restaurant.management.domain.UserAccount;
 import com.restaurant.management.domain.WindowScope;
 import com.restaurant.management.repository.AppSettingRepository;
@@ -76,11 +77,7 @@ public class WindowService {
 			setting.getBillCutoff(),
 			day == null ? null : day.getBillReopenedUntil()
 		);
-		boolean attendanceOpen = DayWindowRules.attendanceOpen(
-			now,
-			businessDate,
-			day == null ? null : day.getAttendanceReopenedUntil()
-		);
+		boolean attendanceOpen = DayWindowRules.attendanceOpen(now, businessDate);
 		return new DayWindow(
 			businessDate,
 			setting.getTimezone(),
@@ -96,9 +93,16 @@ public class WindowService {
 		);
 	}
 
-	public void requireAttendance(LocalDate businessDate) {
-		if (!status(businessDate).attendanceOpen()) {
-			throw new ResponseStatusException(HttpStatus.LOCKED, "That day's attendance is closed. An admin can open it again.");
+	public boolean attendanceOpenFor(LocalDate businessDate, UserAccount actor) {
+		return DayWindowRules.attendanceOpenFor(today(), businessDate, actor.getRole() == Role.ADMIN);
+	}
+
+	public void requireAttendance(LocalDate businessDate, UserAccount actor) {
+		if (businessDate.isAfter(today())) {
+			throw new ResponseStatusException(HttpStatus.LOCKED, "Attendance cannot be marked for a future day");
+		}
+		if (!attendanceOpenFor(businessDate, actor)) {
+			throw new ResponseStatusException(HttpStatus.LOCKED, "That day's attendance is locked. Only an admin can submit it.");
 		}
 	}
 
@@ -133,7 +137,7 @@ public class WindowService {
 		switch (scope) {
 			case PURCHASE_ORDER -> day.reopenPurchaseOrder(until, admin);
 			case BILL -> day.reopenBills(until, admin);
-			case ATTENDANCE -> day.reopenAttendance(until, admin);
+			case ATTENDANCE -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "An admin marks past attendance directly");
 		}
 		audit.save(new AuditEvent(admin, "DAY_REOPENED", "operating_day", businessDate.toString(), scope + " until " + until));
 		return status(businessDate);

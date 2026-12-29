@@ -24,6 +24,9 @@ public class StaffMember {
 	@Column(nullable = false)
 	private String name;
 
+	@Column
+	private String department;
+
 	@Column(nullable = false)
 	private String designation;
 
@@ -33,6 +36,9 @@ public class StaffMember {
 	@Enumerated(EnumType.STRING)
 	@Column(name = "weekly_off", nullable = false)
 	private DayOfWeek weeklyOff;
+
+	@Column(name = "duty_type_id")
+	private Long dutyTypeId;
 
 	@Column(name = "daily_hours", nullable = false)
 	private BigDecimal dailyHours;
@@ -60,9 +66,11 @@ public class StaffMember {
 
 	public StaffMember(
 		String name,
+		String department,
 		String designation,
 		String phone,
 		DayOfWeek weeklyOff,
+		Long dutyTypeId,
 		BigDecimal dailyHours,
 		BigDecimal salary,
 		LocalDate joinedOn,
@@ -70,14 +78,16 @@ public class StaffMember {
 		boolean aadhaarSubmitted,
 		LocalDate leftOn
 	) {
-		update(name, designation, phone, weeklyOff, dailyHours, salary, joinedOn, staysOnPremises, aadhaarSubmitted, leftOn);
+		update(name, department, designation, phone, weeklyOff, dutyTypeId, dailyHours, salary, joinedOn, staysOnPremises, aadhaarSubmitted, leftOn);
 	}
 
 	public void update(
 		String name,
+		String department,
 		String designation,
 		String phone,
 		DayOfWeek weeklyOff,
+		Long dutyTypeId,
 		BigDecimal dailyHours,
 		BigDecimal salary,
 		LocalDate joinedOn,
@@ -86,9 +96,11 @@ public class StaffMember {
 		LocalDate leftOn
 	) {
 		this.name = name;
+		this.department = department;
 		this.designation = designation;
 		this.phone = phone;
 		this.weeklyOff = weeklyOff;
+		this.dutyTypeId = dutyTypeId;
 		this.dailyHours = dailyHours;
 		this.salary = salary;
 		this.joinedOn = joinedOn;
@@ -105,6 +117,10 @@ public class StaffMember {
 		return name;
 	}
 
+	public String getDepartment() {
+		return department;
+	}
+
 	public String getDesignation() {
 		return designation;
 	}
@@ -115,6 +131,10 @@ public class StaffMember {
 
 	public DayOfWeek getWeeklyOff() {
 		return weeklyOff;
+	}
+
+	public Long getDutyTypeId() {
+		return dutyTypeId;
 	}
 
 	public BigDecimal getDailyHours() {

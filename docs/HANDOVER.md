@@ -17,7 +17,7 @@ Admin lands on Prices. Manager lands on the purchase order.
 ## Rules that are easy to break
 
 - Aadhaar is a boolean. Never add a column or field for the number.
-- Attendance for a past day returns 423 until an admin reopens it.
+- A manager writing past attendance gets 423, and changing a submitted mark gets 409. An admin can write past days directly.
 - A weekly-off color comes from `weeklyOffTone` on the API. Do not recompute it in the page.
 - A week is Monday through Sunday.
 - Uploading a photo must not start a reader. The job stays `QUEUED`.
@@ -32,7 +32,10 @@ Admin lands on Prices. Manager lands on the purchase order.
 | A screen | `frontend/src/pages` and `frontend/src/routes/AppRoutes.jsx` |
 | Menu | `frontend/src/components/AppShell.jsx` |
 | Wording | `frontend/src/i18n/messages.js` |
-| Attendance text for WhatsApp | `frontend/src/attendanceShare.js` |
+| Attendance colors | `frontend/src/attendanceColors.js` and `frontend/src/index.css` |
+| Salary and anomalies | `SalaryRules.java`, `AnomalyRules.java` |
+| Attendance text for Copy | `frontend/src/attendanceShare.js` |
+| Attendance photo for WhatsApp | `frontend/src/attendanceImage.js` |
 | A business rule | `backend/src/main/java/com/restaurant/management/service` |
 | A table | the next Flyway file under `backend/src/main/resources/db/migration` |
 | Visual tokens | `docs/DESIGN_SYSTEM.md` and `frontend/src/index.css` |

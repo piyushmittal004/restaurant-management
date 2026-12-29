@@ -10,8 +10,8 @@ Timezone for every business day is Asia/Kolkata.
 
 | Role | Can do |
 | --- | --- |
-| Admin | Everything the manager can do, plus prices, vendor create and edit, section owner, daily cutoffs, and reopening a closed day |
-| Manager | Purchase order, vendor bills, expense sheet, staff, attendance, roster |
+| Admin | Everything the manager can do, plus prices, vendor create and edit, section owner, daily cutoffs, reopening a closed day, staff records, the salary report, and changing submitted or past attendance |
+| Manager | Purchase order, vendor bills, expense sheet, view staff and rosters, submit today's attendance, Copy and WhatsApp |
 | Kitchen | No account |
 | Vendor | No account. They stay on WhatsApp |
 
@@ -30,7 +30,7 @@ Purchase-order upload and bill upload each have a daily cutoff. An empty cutoff 
 
 The expense sheet has no clock cutoff. It can be uploaded only on the day it is dated.
 
-Attendance can be marked only on that calendar day. A forgotten day is reopened by an admin from Daily cutoffs, scope Attendance, until a chosen time. There is no attendance clock cutoff.
+A manager can submit attendance only on that calendar day, until midnight Asia/Kolkata. The manager chooses marks and overtime, then submits them together. A submitted mark is locked for the manager. Staff left unmarked can still be submitted later that day. After midnight the day is locked for the manager. An admin can submit or change attendance for today or any past day directly. Future days cannot be marked.
 
 ## Vendors and prices
 
@@ -42,9 +42,13 @@ The catalog is seeded. Creating or editing an item in the app is not built.
 
 ## Staff
 
-Both roles can add, edit, and remove staff. Remove deletes the person and their attendance.
+Only an admin can add, edit, and remove staff, including departments, designations, and duty timings. A manager can view staff. Remove deletes the person and their attendance.
 
-Fields: name, designation, phone, dedicated weekly-off day, hours per day, salary, joining date, stays on the premises, Aadhaar submitted, and left-on date.
+Fields: name, department, designation, phone, dedicated weekly-off day, hours per day, salary, joining date, stays on the premises, Aadhaar submitted, and left-on date.
+
+Department lists the departments already used by staff. Designation lists the designations already used in that department. Both lists have Add new for typing a value that is not there yet. Staff saved before departments existed have no department until they are edited.
+
+Each staff member follows one duty timing. Straight is 2 pm to midnight. Break duty is 11 am to 4 pm, a break until 7 pm, then 7 pm to midnight. An admin can add more duty timings from the Duty roster screen.
 
 Aadhaar is yes or no. Do not store the number.
 
@@ -58,9 +62,19 @@ The day view is one date. The month view is the same attendance, switched from t
 
 The roster shows hours per day and the dedicated weekly off for people still working.
 
-A week is Monday to Sunday. A weekly off on the dedicated day, and the only one that week, is blue. A weekly off on another day, or more than one weekly off in that week, is red. Other statuses stay uncolored. The color is computed on the server.
+The duty roster is a separate screen. It groups working staff by duty timing and shows the planned Monday to Sunday week with each person's dedicated weekly off. Duty timings do not appear on attendance and do not change it.
 
-WhatsApp and Copy share the attendance currently on screen as text. The message includes name, designation, and marks. It does not include phone, salary, or Aadhaar. On the month text, `W!` means an invalid weekly off.
+A week is Monday to Sunday. A weekly off on the dedicated day, and the only one that week, is blue. A weekly off on another day, or more than one weekly off in that week, is red. The weekly-off color is computed on the server. Present is green, absent is light red, half day is amber, and leave is purple.
+
+The month view has an Anomalies tab. Each staff member should take off only on the dedicated weekly-off day. Present or half day on that day, a weekly off on another day, a half day, an absence, and leave are each counted once. The tab shows totals by kind and the dates for each staff member.
+
+## Salary
+
+The admin-only Salary screen shows every staff member employed in the chosen month, with counts of P, W, H, A, L, overtime hours, and unmarked days.
+
+One day's pay is the monthly salary divided by the number of days in that month. Present pays one day and a half day pays half. One weekly off in each Monday to Sunday week pays one day: the one on the dedicated day, or otherwise the earliest. Extra weekly offs, absent, leave, and unmarked days are unpaid. Overtime pays the day's pay divided by the staff member's hours per day, for each overtime hour. The report uses the salary currently on the staff record.
+
+Copy shares the attendance currently on screen as text, with name, designation, and marks. WhatsApp shares the same day or month as a photo: a table with name, department, designation, marks, overtime, and totals. Neither includes phone, salary, or Aadhaar. `W!` means an invalid weekly off.
 
 ## Out of scope until asked
 

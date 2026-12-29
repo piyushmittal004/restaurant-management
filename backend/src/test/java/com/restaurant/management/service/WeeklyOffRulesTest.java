@@ -40,8 +40,18 @@ class WeeklyOffRulesTest {
 	@Test
 	void attendanceStaysOpenThroughThatCalendarDay() {
 		LocalDate day = LocalDate.of(2026, 10, 13);
-		assertEquals(true, DayWindowRules.attendanceOpen(LocalDateTime.of(2026, 10, 13, 23, 30), day, null));
-		assertEquals(false, DayWindowRules.attendanceOpen(LocalDateTime.of(2026, 10, 14, 0, 1), day, null));
-		assertEquals(true, DayWindowRules.attendanceOpen(LocalDateTime.of(2026, 10, 14, 10, 0), day, LocalDateTime.of(2026, 10, 14, 18, 0)));
+		assertEquals(true, DayWindowRules.attendanceOpen(LocalDateTime.of(2026, 10, 13, 23, 30), day));
+		assertEquals(false, DayWindowRules.attendanceOpen(LocalDateTime.of(2026, 10, 14, 0, 0), day));
+	}
+
+	@Test
+	void onlyAnAdminCanMarkAPastDay() {
+		LocalDate day = LocalDate.of(2026, 10, 13);
+		LocalDate next = day.plusDays(1);
+		assertEquals(true, DayWindowRules.attendanceOpenFor(day, day, false));
+		assertEquals(false, DayWindowRules.attendanceOpenFor(next, day, false));
+		assertEquals(true, DayWindowRules.attendanceOpenFor(next, day, true));
+		assertEquals(false, DayWindowRules.attendanceOpenFor(day, next, true));
+		assertEquals(false, DayWindowRules.attendanceOpenFor(day, next, false));
 	}
 }

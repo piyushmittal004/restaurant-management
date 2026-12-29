@@ -20,7 +20,9 @@ Public: `POST /api/auth/login`, `GET /api/health`, actuator health. Everything e
 
 Session in the browser: `sessionStorage` key `restaurant.session`. Language: `localStorage` key `restaurant.language`. The working date for the three paper screens: `sessionStorage` key `restaurant.date`.
 
-Admin-only endpoints use `@PreAuthorize("hasRole('ADMIN')")`: create and edit vendor, assign a section, set a rate, save cutoffs, reopen a day.
+Admin-only endpoints use `@PreAuthorize("hasRole('ADMIN')")`: create and edit vendor, assign a section, set a rate, save cutoffs, reopen a day, add a duty timing, add, edit, and remove staff, and the salary report.
+
+`AttendanceService` lets a manager create a mark only for today and returns 409 when that mark already exists. `POST /api/attendance/submit` saves several marks in one transaction. An admin can write today and past days. `open` on the day response depends on the caller's role.
 
 | Area | Routes |
 | --- | --- |
@@ -28,10 +30,11 @@ Admin-only endpoints use `@PreAuthorize("hasRole('ADMIN')")`: create and edit ve
 | Day window | `GET /api/days/{date}`, `GET /api/settings`, `PUT /api/settings/cutoffs`, `POST /api/days/{date}/reopen` |
 | Papers | `POST/GET /api/purchase-orders`, `POST/GET /api/bills`, `POST/GET /api/expense-sheets`, `GET /api/images/{id}` |
 | Catalog | `GET/POST /api/vendors`, `PATCH /api/vendors/{id}`, `GET /api/sections`, `PUT /api/sections/{id}/vendor`, `GET /api/items`, `GET /api/vendors/{id}/rates`, `POST /api/rates` |
-| Staff | `GET/POST /api/staff`, `PATCH/DELETE /api/staff/{id}` |
-| Attendance | `GET /api/attendance?date=`, `GET /api/attendance/range?from&to`, `PUT /api/attendance` |
+| Staff | `GET/POST /api/staff`, `PATCH/DELETE /api/staff/{id}`, `GET/POST /api/duty-types` |
+| Attendance | `GET /api/attendance?date=`, `GET /api/attendance/range?from&to`, `PUT /api/attendance`, `POST /api/attendance/submit`, `GET /api/attendance/anomalies?month=YYYY-MM` |
+| Salary | `GET /api/salary?month=YYYY-MM` |
 
-Reopen body: `{ "scope": "PURCHASE_ORDER" \| "BILL" \| "ATTENDANCE", "until": "<future datetime>" }`.
+Reopen body: `{ "scope": "PURCHASE_ORDER" \| "BILL", "until": "<future datetime>" }`.
 
 Attendance body: `{ "staffId", "businessDate", "status": "P"\|"A"\|"W"\|"H"\|"L", "overtimeHours" }`. A closed day returns 423.
 
@@ -46,7 +49,9 @@ Flyway owns the schema. Hibernate validates and does not create tables.
 - `V1__schema.sql` — users, vendors, sections, catalog, rates, settings, operating days, orders, bills, images, extraction jobs, audit
 - `V2__seed_catalog.sql` — the eight sections and the item list
 - `V3__expense_sheets.sql` — one sheet per date, plus vendor-row and line tables that have no JPA entities yet
-- `V4__staff.sql` — staff, attendance, attendance reopen columns
+- `V4__staff.sql` — staff, attendance, attendance reopen columns (no longer used)
+- `V5__staff_department.sql` — department on staff
+- `V6__duty_roster.sql` — duty types, their working periods, and the duty on staff
 
 `extraction_jobs.status` is set to `QUEUED` on upload. Nothing processes the queue.
 
@@ -56,11 +61,13 @@ Rates: the effective rate on a date is the latest `item_rates` row whose `effect
 
 Weekly-off tone is calculated in `WeeklyOffRules`. The week starts Monday. A range query widens to the full weeks so a mark just outside the month still counts. The client does not recompute the color.
 
+`MonthlyReportService` builds the salary report with `SalaryRules` and the anomaly report with `AnomalyRules`. Both are calculated from attendance when requested and are not stored.
+
 ## Site
 
 Routes are in `frontend/src/routes/AppRoutes.jsx`. The shell menu is in `frontend/src/components/AppShell.jsx`. Copy lives in `frontend/src/i18n/messages.js`. English and Hindi keys must stay in parity.
 
-Attendance text for WhatsApp is built in `frontend/src/attendanceShare.js` and opened as `https://wa.me/?text=`. That is a share-out. It is not a vendor chat and not an inbox.
+Attendance text for Copy is built in `frontend/src/attendanceShare.js`. The WhatsApp photo is drawn on a canvas in `frontend/src/attendanceImage.js` and sent through the browser share sheet. Where the browser cannot share files, a dialog offers copy and download. That is a share-out. It is not a vendor chat and not an inbox.
 
 UI tokens and the four unbuilt surfaces are in `docs/DESIGN_SYSTEM.md`.
 

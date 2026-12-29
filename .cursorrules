@@ -16,6 +16,6 @@ Do not store an Aadhaar number. The staff record has a submitted yes/no only.
 
 Do not OCR a photo unless the task asks for reading. Uploads store the image and queue an extraction job.
 
-Attendance is editable on that calendar day in Asia/Kolkata. A missed day is reopened only by an admin. A week is Monday to Sunday. One weekly off on the dedicated day is blue. Any other weekly off that week is red.
+A manager can submit attendance only on that Asia/Kolkata calendar day, and a submitted mark cannot be changed by the manager. Only an admin changes submitted attendance or marks a past day. Only an admin adds, edits, or removes staff. A week is Monday to Sunday. One weekly off on the dedicated day is blue. Any other weekly off that week is red.
 
 API error text stays English. The site translates it. Prices, vendor edits, cutoffs, and reopening a day are admin-only.

@@ -11,7 +11,7 @@ This app is the manager's paper day: purchase-order photo, vendor bills, expense
 
 Do not build a guest POS, kitchen display, floor plan, or WhatsApp inbox. Do not store an Aadhaar number. Do not OCR an upload unless the task asks for reading.
 
-Attendance edits are allowed on that Asia/Kolkata calendar day. Only an admin reopens a missed day. One weekly off on the dedicated Monday–Sunday day is valid. Any other weekly off that week is invalid.
+A manager can submit attendance only on that Asia/Kolkata calendar day, and a submitted mark cannot be changed by the manager. Only an admin changes submitted attendance or marks a past day. Only an admin adds, edits, or removes staff. One weekly off on the dedicated Monday–Sunday day is valid. Any other weekly off that week is invalid.
 
 ```java
 // BAD: saving the Aadhaar number

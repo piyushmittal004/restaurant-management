@@ -19,10 +19,12 @@ public class StaffService {
 
 	private final StaffMemberRepository staff;
 	private final AuditEventRepository audit;
+	private final DutyService duties;
 
-	public StaffService(StaffMemberRepository staff, AuditEventRepository audit) {
+	public StaffService(StaffMemberRepository staff, AuditEventRepository audit, DutyService duties) {
 		this.staff = staff;
 		this.audit = audit;
+		this.duties = duties;
 	}
 
 	public List<StaffMember> list(String filter) {
@@ -44,9 +46,11 @@ public class StaffService {
 	@Transactional
 	public StaffMember create(
 		String name,
+		String department,
 		String designation,
 		String phone,
 		DayOfWeek weeklyOff,
+		Long dutyTypeId,
 		BigDecimal dailyHours,
 		BigDecimal salary,
 		LocalDate joinedOn,
@@ -56,11 +60,16 @@ public class StaffService {
 		UserAccount actor
 	) {
 		validate(dailyHours, salary, joinedOn, leftOn);
+		duties.require(dutyTypeId);
+		List<StaffMember> others = staff.findAllByOrderByNameAsc();
+		String knownDepartment = knownDepartment(others, department.trim());
 		StaffMember saved = staff.save(new StaffMember(
 			name.trim(),
-			designation.trim(),
+			knownDepartment,
+			knownDesignation(others, knownDepartment, designation.trim()),
 			phone.trim(),
 			weeklyOff,
+			dutyTypeId,
 			dailyHours,
 			salary,
 			joinedOn,
@@ -76,9 +85,11 @@ public class StaffService {
 	public StaffMember update(
 		Long id,
 		String name,
+		String department,
 		String designation,
 		String phone,
 		DayOfWeek weeklyOff,
+		Long dutyTypeId,
 		BigDecimal dailyHours,
 		BigDecimal salary,
 		LocalDate joinedOn,
@@ -88,8 +99,13 @@ public class StaffService {
 		UserAccount actor
 	) {
 		validate(dailyHours, salary, joinedOn, leftOn);
+		duties.require(dutyTypeId);
 		StaffMember member = require(id);
-		member.update(name.trim(), designation.trim(), phone.trim(), weeklyOff, dailyHours, salary, joinedOn, staysOnPremises, aadhaarSubmitted, leftOn);
+		List<StaffMember> others = staff.findAllByOrderByNameAsc().stream()
+			.filter(other -> !other.getId().equals(id))
+			.toList();
+		String knownDepartment = knownDepartment(others, department.trim());
+		member.update(name.trim(), knownDepartment, knownDesignation(others, knownDepartment, designation.trim()), phone.trim(), weeklyOff, dutyTypeId, dailyHours, salary, joinedOn, staysOnPremises, aadhaarSubmitted, leftOn);
 		audit.save(new AuditEvent(actor, "STAFF_SAVED", "staff", String.valueOf(id), member.getName()));
 		return member;
 	}
@@ -99,6 +115,23 @@ public class StaffService {
 		StaffMember member = require(id);
 		staff.delete(member);
 		audit.save(new AuditEvent(actor, "STAFF_REMOVED", "staff", String.valueOf(id), member.getName()));
+	}
+
+	private static String knownDepartment(List<StaffMember> others, String department) {
+		return others.stream()
+			.map(StaffMember::getDepartment)
+			.filter(department::equalsIgnoreCase)
+			.findFirst()
+			.orElse(department);
+	}
+
+	private static String knownDesignation(List<StaffMember> others, String department, String designation) {
+		return others.stream()
+			.filter(other -> department.equalsIgnoreCase(other.getDepartment()))
+			.map(StaffMember::getDesignation)
+			.filter(designation::equalsIgnoreCase)
+			.findFirst()
+			.orElse(designation);
 	}
 
 	private static boolean matches(StaffMember member, String filter) {

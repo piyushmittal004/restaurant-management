@@ -54,7 +54,3 @@ export function monthSnapshot({ title, people, days, marks, t, empty }) {
   });
   return [title, legend, "", ...lines].join("\n");
 }
-
-export function whatsAppUrl(text) {
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}

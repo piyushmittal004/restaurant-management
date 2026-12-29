@@ -7,13 +7,16 @@ import com.restaurant.management.service.CurrentUserService;
 import com.restaurant.management.service.StaffService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -46,12 +49,15 @@ public class StaffController {
 	}
 
 	@PostMapping("/staff")
+	@PreAuthorize("hasRole('ADMIN')")
 	public StaffResponse create(@Valid @RequestBody StaffRequest request) {
 		return StaffResponse.from(staff.create(
 			request.name(),
+			request.department(),
 			request.designation(),
 			request.phone(),
 			request.weeklyOff(),
+			request.dutyTypeId(),
 			request.dailyHours(),
 			request.salary(),
 			request.joinedOn(),
@@ -63,13 +69,16 @@ public class StaffController {
 	}
 
 	@PatchMapping("/staff/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
 	public StaffResponse update(@PathVariable Long id, @Valid @RequestBody StaffRequest request) {
 		return StaffResponse.from(staff.update(
 			id,
 			request.name(),
+			request.department(),
 			request.designation(),
 			request.phone(),
 			request.weeklyOff(),
+			request.dutyTypeId(),
 			request.dailyHours(),
 			request.salary(),
 			request.joinedOn(),
@@ -81,6 +90,7 @@ public class StaffController {
 	}
 
 	@DeleteMapping("/staff/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
 		staff.delete(id, currentUser.require());
@@ -88,7 +98,7 @@ public class StaffController {
 
 	@GetMapping("/attendance")
 	public AttendanceDayResponse day(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-		AttendanceService.DayBoard board = attendance.day(date);
+		AttendanceService.DayBoard board = attendance.day(date, currentUser.require());
 		return new AttendanceDayResponse(
 			board.open(),
 			board.staff().stream().map(StaffResponse::from).toList(),
@@ -109,11 +119,30 @@ public class StaffController {
 		return attendance.save(request.staffId(), request.businessDate(), request.status(), request.overtimeHours(), currentUser.require());
 	}
 
+	@PostMapping("/attendance/submit")
+	public List<MarkView> submit(@Valid @RequestBody SubmitRequest request) {
+		List<AttendanceService.Entry> entries = request.entries().stream()
+			.map(entry -> new AttendanceService.Entry(entry.staffId(), entry.status(), entry.overtimeHours()))
+			.toList();
+		return attendance.submit(request.businessDate(), entries, currentUser.require());
+	}
+
+	public record SubmitRequest(
+		@NotNull LocalDate businessDate,
+		@NotEmpty(message = "Choose attendance for at least one staff member") List<@NotNull @Valid SubmitEntry> entries
+	) {
+	}
+
+	public record SubmitEntry(@NotNull Long staffId, @NotBlank String status, BigDecimal overtimeHours) {
+	}
+
 	public record StaffRequest(
 		@NotBlank(message = "Name is required") String name,
+		@NotBlank(message = "Department is required") @Size(max = 120, message = "Department is too long") String department,
 		@NotBlank(message = "Designation is required") String designation,
 		@NotBlank(message = "Phone number is required") String phone,
 		@NotNull(message = "Choose a weekly off day") DayOfWeek weeklyOff,
+		@NotNull(message = "Choose a duty timing") Long dutyTypeId,
 		@NotNull(message = "Enter the working hours") BigDecimal dailyHours,
 		@NotNull(message = "Salary is required") BigDecimal salary,
 		@NotNull(message = "Joining date is required") LocalDate joinedOn,
@@ -126,9 +155,11 @@ public class StaffController {
 	public record StaffResponse(
 		Long id,
 		String name,
+		String department,
 		String designation,
 		String phone,
 		DayOfWeek weeklyOff,
+		Long dutyTypeId,
 		BigDecimal dailyHours,
 		BigDecimal salary,
 		LocalDate joinedOn,
@@ -140,9 +171,11 @@ public class StaffController {
 			return new StaffResponse(
 				member.getId(),
 				member.getName(),
+				member.getDepartment(),
 				member.getDesignation(),
 				member.getPhone(),
 				member.getWeeklyOff(),
+				member.getDutyTypeId(),
 				member.getDailyHours(),
 				member.getSalary(),
 				member.getJoinedOn(),

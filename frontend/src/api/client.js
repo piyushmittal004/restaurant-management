@@ -168,6 +168,14 @@ export function removeStaff(id) {
   return request(`/api/staff/${id}`, { method: "DELETE" });
 }
 
+export function getDutyTypes() {
+  return request("/api/duty-types");
+}
+
+export function createDutyType(duty) {
+  return request("/api/duty-types", { method: "POST", body: JSON.stringify(duty) });
+}
+
 export function getAttendanceDay(date) {
   return request(`/api/attendance?date=${date}`);
 }
@@ -178,6 +186,18 @@ export function getAttendanceRange(from, to) {
 
 export function saveAttendance(mark) {
   return request("/api/attendance", { method: "PUT", body: JSON.stringify(mark) });
+}
+
+export function submitAttendance(businessDate, entries) {
+  return request("/api/attendance/submit", { method: "POST", body: JSON.stringify({ businessDate, entries }) });
+}
+
+export function getSalary(month) {
+  return request(`/api/salary?month=${month}`);
+}
+
+export function getAnomalies(month) {
+  return request(`/api/attendance/anomalies?month=${month}`);
 }
 
 export function uploadBill(uploadedOn, vendorId, file) {

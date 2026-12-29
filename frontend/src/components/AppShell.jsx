@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  AlarmClock,
   CalendarCheck,
   CalendarDays,
   ClipboardList,
@@ -12,6 +13,7 @@ import {
   Receipt,
   Store,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -26,6 +28,8 @@ const icons = {
   staff: Users,
   attendance: CalendarCheck,
   roster: CalendarDays,
+  dutyRoster: AlarmClock,
+  salary: Wallet,
   rawMaterialPrice: IndianRupee,
   vendorHeading: Store,
   sectionOwner: Layers,
@@ -47,6 +51,8 @@ const managerGroups = [
       { to: "/staff", key: "staff" },
       { to: "/attendance", key: "attendance" },
       { to: "/roster", key: "roster" },
+      { to: "/duty-roster", key: "dutyRoster" },
+      { to: "/salary", key: "salary", adminOnly: true },
     ],
   },
 ];
@@ -67,7 +73,13 @@ export default function AppShell({ children, title }) {
   const { language, toggle, t } = useLanguage();
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
-  const groups = session ? [...managerGroups, ...(session.role === "ADMIN" ? [adminGroup] : [])] : [];
+  const admin = session?.role === "ADMIN";
+  const groups = session
+    ? [
+        ...managerGroups.map((group) => ({ ...group, items: group.items.filter((item) => admin || !item.adminOnly) })),
+        ...(admin ? [adminGroup] : []),
+      ]
+    : [];
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";

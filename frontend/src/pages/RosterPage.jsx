@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { getAttendanceRange, getStaff } from "../api/client.js";
+import { markClass, markCode } from "../attendanceColors.js";
 import AppShell from "../components/AppShell.jsx";
-import WeeklyOffLegend from "../components/WeeklyOffLegend.jsx";
+import AttendanceLegend from "../components/AttendanceLegend.jsx";
 import { TableSkeleton } from "../components/ui/skeleton.jsx";
 import { coversRange, today, weekDates } from "../dates.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
@@ -44,7 +45,7 @@ export default function RosterPage() {
   return (
     <AppShell title={t("roster")}>
       <p className="hint">{t("rosterRule")}</p>
-      <WeeklyOffLegend />
+      <AttendanceLegend />
       {error ? <p className="error">{errorText(error)}</p> : null}
       {!ready && !error ? (
         <div role="status">
@@ -72,10 +73,10 @@ export default function RosterPage() {
                 <td>{member.dailyHours}</td>
                 {days.map((day) => {
                   const mark = cell(member.id, day);
-                  const tone = mark?.weeklyOffTone === "VALID" ? "off-valid" : mark?.weeklyOffTone === "INVALID" ? "off-invalid" : "";
+                  const code = markCode(mark);
                   return (
-                    <td key={day} className={tone}>
-                      {mark?.status || ""}
+                    <td key={day} className={markClass(code)}>
+                      {code}
                     </td>
                   );
                 })}
