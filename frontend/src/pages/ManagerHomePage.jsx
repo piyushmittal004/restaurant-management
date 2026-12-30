@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import {
+  confirmPurchaseOrder,
+  deletePurchaseOrder,
   getBills,
   getDay,
   getExpenseSheet,
-  getPurchaseOrder,
+  getPurchaseOrders,
+  getSections,
+  getSession,
   getVendors,
   loadImage,
   uploadBill,
@@ -15,6 +19,7 @@ import AppShell from "../components/AppShell.jsx";
 import { Badge } from "../components/ui/badge.jsx";
 import { DaySkeleton } from "../components/ui/skeleton.jsx";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
+import { translateSection } from "../i18n/messages.js";
 
 const DATE_KEY = "restaurant.date";
 
@@ -81,7 +86,7 @@ function Photo({ imageId, alt, compact }) {
   return <img className={compact ? "thumb" : "paper"} src={url} alt={alt} />;
 }
 
-function CameraButton({ busy, onFile }) {
+function CameraButton({ busy, busyLabel, onFile }) {
   const { t } = useLanguage();
   return (
     <label className="camera">
@@ -98,8 +103,89 @@ function CameraButton({ busy, onFile }) {
           }
         }}
       />
-      <span>{busy ? t("savingPhoto") : t("takePhoto")}</span>
+      <span>{busy ? busyLabel || t("savingPhoto") : t("takePhoto")}</span>
     </label>
+  );
+}
+
+function OrderCard({ order, open, admin, language, busy, onConfirm, onRemove }) {
+  const { t, error: errorText } = useLanguage();
+  const confirmed = order.status === "CONFIRMED";
+  const [text, setText] = useState(order.orderText || order.aiText || "");
+  const [localError, setLocalError] = useState("");
+  const canEdit = open && (!confirmed || admin);
+
+  useEffect(() => {
+    setText(order.orderText || order.aiText || "");
+  }, [order.id, order.orderText, order.aiText]);
+
+  async function copy() {
+    setLocalError("");
+    try {
+      await navigator.clipboard.writeText(order.orderText);
+      toast.success(t("orderCopied"));
+      return;
+    } catch {
+      // The embedded browser can block the clipboard API. Fall back to a selected field.
+    }
+    const field = document.createElement("textarea");
+    field.value = order.orderText;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.left = "-9999px";
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (copied) {
+      toast.success(t("orderCopied"));
+    } else {
+      setLocalError("Could not copy the order");
+    }
+  }
+
+  return (
+    <article className="order-card">
+      <div className="job-head">
+        <div>
+          <p className="when">{translateSection(language, order.sectionName)}</p>
+          <h3>{order.vendorName}</h3>
+        </div>
+        <Badge tone={confirmed ? "saved" : "missing"}>{confirmed ? t("confirmed") : t("needsConfirm")}</Badge>
+      </div>
+      {order.imageId ? <Photo imageId={order.imageId} alt={t("purchaseOrderPhoto")} /> : null}
+      {order.readError && !confirmed ? <p className="hint">{t("readFailed")}</p> : null}
+      {confirmed && !canEdit ? <pre className="order-text">{order.orderText}</pre> : null}
+      {canEdit ? (
+        <label>
+          {t("orderText")}
+          <textarea
+            rows={6}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            placeholder={t("orderTextHint")}
+          />
+        </label>
+      ) : null}
+      {localError ? <p className="error">{errorText(localError)}</p> : null}
+      <div className="row-actions">
+        {canEdit ? (
+          <button type="button" disabled={busy} onClick={() => onConfirm(order.id, text)}>
+            {t("confirmOrder")}
+          </button>
+        ) : null}
+        {confirmed ? (
+          <button type="button" className="secondary" onClick={copy}>
+            {t("copyOrder")}
+          </button>
+        ) : null}
+        {open && (!confirmed || admin) ? (
+          <button type="button" className="linkish danger" disabled={busy} onClick={() => onRemove(order.id)}>
+            {t("removePhoto")}
+          </button>
+        ) : null}
+      </div>
+    </article>
   );
 }
 
@@ -108,19 +194,23 @@ export default function ManagerHomePage({ screen }) {
   const [date, setDate] = useState(initialDate);
   const [day, setDay] = useState(null);
   const [vendors, setVendors] = useState([]);
+  const [sections, setSections] = useState([]);
   const [vendorId, setVendorId] = useState("");
-  const [order, setOrder] = useState(null);
+  const [sectionId, setSectionId] = useState("");
+  const [orderVendorId, setOrderVendorId] = useState("");
+  const [orders, setOrders] = useState([]);
   const [bills, setBills] = useState([]);
   const [sheet, setSheet] = useState(null);
   const [loadError, setLoadError] = useState("");
   const [rowError, setRowError] = useState({ order: "", bill: "", sheet: "" });
   const [busy, setBusy] = useState("");
+  const admin = getSession()?.role === "ADMIN";
 
   function changeDate(value) {
     sessionStorage.setItem(DATE_KEY, value);
     setDate(value);
     setDay(null);
-    setOrder(null);
+    setOrders([]);
     setBills([]);
     setSheet(null);
     setLoadError("");
@@ -129,14 +219,15 @@ export default function ManagerHomePage({ screen }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getDay(date), getVendors(), getPurchaseOrder(date), getBills(date), getExpenseSheet(date)])
-      .then(([window, vendorList, orderPhoto, billPhotos, sheetPhoto]) => {
+    Promise.all([getDay(date), getVendors(), getSections(), getPurchaseOrders(date), getBills(date), getExpenseSheet(date)])
+      .then(([window, vendorList, sectionList, orderList, billPhotos, sheetPhoto]) => {
         if (!active) {
           return;
         }
         setDay(window);
         setVendors(vendorList.filter((vendor) => vendor.active));
-        setOrder(orderPhoto);
+        setSections(sectionList);
+        setOrders(orderList || []);
         setBills(billPhotos || []);
         setSheet(sheetPhoto);
       })
@@ -151,14 +242,14 @@ export default function ManagerHomePage({ screen }) {
   }, [date]);
 
   async function refresh() {
-    const [window, orderPhoto, billPhotos, sheetPhoto] = await Promise.all([
+    const [window, orderList, billPhotos, sheetPhoto] = await Promise.all([
       getDay(date),
-      getPurchaseOrder(date),
+      getPurchaseOrders(date),
       getBills(date),
       getExpenseSheet(date),
     ]);
     setDay(window);
-    setOrder(orderPhoto);
+    setOrders(orderList || []);
     setBills(billPhotos || []);
     setSheet(sheetPhoto);
   }
@@ -167,9 +258,38 @@ export default function ManagerHomePage({ screen }) {
     setBusy("order");
     setRowError((current) => ({ ...current, order: "" }));
     try {
-      await uploadPurchaseOrder(date, file);
+      await uploadPurchaseOrder(date, orderVendorId, file);
+      setOrderVendorId("");
       await refresh();
-      toast.success(t("photoSaved"));
+      toast.success(t("photoRead"));
+    } catch (caught) {
+      setRowError((current) => ({ ...current, order: caught.message }));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function confirmOrder(id, text) {
+    setBusy(`confirm-${id}`);
+    setRowError((current) => ({ ...current, order: "" }));
+    try {
+      await confirmPurchaseOrder(id, text);
+      await refresh();
+      toast.success(t("orderConfirmed"));
+    } catch (caught) {
+      setRowError((current) => ({ ...current, order: caught.message }));
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function removeOrder(id) {
+    setBusy(`remove-${id}`);
+    setRowError((current) => ({ ...current, order: "" }));
+    try {
+      await deletePurchaseOrder(id);
+      await refresh();
+      toast.success(t("photoRemoved"));
     } catch (caught) {
       setRowError((current) => ({ ...current, order: caught.message }));
     } finally {
@@ -206,9 +326,15 @@ export default function ManagerHomePage({ screen }) {
     }
   }
 
-  const orderSaved = Boolean(order);
   const sheetSaved = Boolean(sheet);
-  const orderStatus = orderSaved ? "saved" : day?.purchaseOrderOpen ? "missing" : "closed";
+  const confirmedCount = orders.filter((order) => order.status === "CONFIRMED").length;
+  const pendingCount = orders.length - confirmedCount;
+  const orderStatus = pendingCount > 0 ? "missing" : confirmedCount > 0 ? "saved" : day?.purchaseOrderOpen ? "missing" : "closed";
+  const orderLabel = pendingCount > 0 ? t("needsConfirm") : confirmedCount > 0 ? t("countSaved", { count: confirmedCount }) : t(orderStatus);
+  const orderedVendorIds = new Set(orders.map((order) => String(order.vendorId)));
+  const sectionVendors = vendors.filter(
+    (vendor) => String(vendor.sectionId) === sectionId && !orderedVendorIds.has(String(vendor.id)),
+  );
   const billStatus = bills.length > 0 ? "saved" : day?.billOpen ? "missing" : "closed";
   const sheetStatus = sheetSaved ? "saved" : day?.expenseSheetOpen ? "missing" : "closed";
   const billLabel = bills.length > 0 ? t("countSaved", { count: bills.length }) : t(billStatus);
@@ -240,12 +366,72 @@ export default function ManagerHomePage({ screen }) {
             <p className="when">{t("night")}</p>
             <h2>{t("purchaseOrder")}</h2>
           </div>
-          <Badge tone={orderStatus}>{t(orderStatus)}</Badge>
+          <Badge tone={orderStatus}>{orderLabel}</Badge>
         </div>
-        {order?.imageId ? <Photo imageId={order.imageId} alt={t("purchaseOrderPhoto")} /> : null}
-        {orderStatus === "closed" ? <p className="hint">{t("uploadClosed")}</p> : null}
+        <p className="hint">{t("purchaseOrderHint")}</p>
+        {orders.length > 0 ? (
+          <div className="order-list">
+            {orders.map((order) => (
+              <OrderCard
+                key={order.id}
+                order={order}
+                open={Boolean(day?.purchaseOrderOpen)}
+                admin={admin}
+                language={language}
+                busy={Boolean(busy)}
+                onConfirm={confirmOrder}
+                onRemove={removeOrder}
+              />
+            ))}
+          </div>
+        ) : null}
+        {!day?.purchaseOrderOpen ? <p className="hint">{t("purchaseOrderClosed")}</p> : null}
         {rowError.order ? <p className="error">{errorText(rowError.order)}</p> : null}
-        {day?.purchaseOrderOpen && !orderSaved ? <CameraButton busy={busy === "order"} onFile={sendOrder} /> : null}
+        {day?.purchaseOrderOpen ? (
+          vendors.some((vendor) => vendor.sectionId) ? (
+            <>
+              <label>
+                {t("section")}
+                <select
+                  value={sectionId}
+                  onChange={(event) => {
+                    setSectionId(event.target.value);
+                    setOrderVendorId("");
+                  }}
+                >
+                  <option value="">{t("chooseSection")}</option>
+                  {sections.map((section) => (
+                    <option key={section.id} value={section.id}>
+                      {translateSection(language, section.name)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {sectionId ? (
+                sectionVendors.length > 0 ? (
+                  <label>
+                    {t("vendor")}
+                    <select value={orderVendorId} onChange={(event) => setOrderVendorId(event.target.value)}>
+                      <option value="">{t("chooseVendor")}</option>
+                      {sectionVendors.map((vendor) => (
+                        <option key={vendor.id} value={vendor.id}>
+                          {vendor.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p className="hint">{t("noVendorInSection")}</p>
+                )
+              ) : null}
+              {orderVendorId ? (
+                <CameraButton busy={busy === "order"} busyLabel={t("readingPhoto")} onFile={sendOrder} />
+              ) : null}
+            </>
+          ) : (
+            <p className="hint">{t("assignVendorSection")}</p>
+          )
+        ) : null}
       </section>
       ) : null}
 
