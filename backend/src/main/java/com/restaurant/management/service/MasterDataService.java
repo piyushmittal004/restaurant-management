@@ -39,18 +39,43 @@ public class MasterDataService {
 	}
 
 	@Transactional
-	public Vendor createVendor(String name, String phone, Destination destination) {
-		String normalizedPhone = blankToNull(phone);
-		requirePhoneForChat(destination, normalizedPhone);
-		return vendors.save(new Vendor(name.trim(), normalizedPhone, destination));
+	public FormSection createSection(String name) {
+		String trimmed = name.trim();
+		requireUniqueName(trimmed, null);
+		return sections.save(new FormSection(trimmed, sections.maxSortOrder() + 1));
 	}
 
 	@Transactional
-	public Vendor updateVendor(Long id, String name, String phone, Destination destination, boolean active) {
+	public FormSection renameSection(Long id, String name) {
+		FormSection section = sections.findById(id)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
+		String trimmed = name.trim();
+		requireUniqueName(trimmed, id);
+		section.rename(trimmed);
+		return section;
+	}
+
+	private void requireUniqueName(String name, Long exceptId) {
+		boolean taken = sections.findAllByOrderBySortOrderAsc().stream()
+			.anyMatch(section -> !section.getId().equals(exceptId) && section.getName().equalsIgnoreCase(name));
+		if (taken) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "That section already exists");
+		}
+	}
+
+	@Transactional
+	public Vendor createVendor(String name, String phone, Destination destination, Long sectionId) {
+		String normalizedPhone = blankToNull(phone);
+		requirePhoneForChat(destination, normalizedPhone);
+		return vendors.save(new Vendor(name.trim(), normalizedPhone, destination, requireSection(sectionId)));
+	}
+
+	@Transactional
+	public Vendor updateVendor(Long id, String name, String phone, Destination destination, Long sectionId, boolean active) {
 		Vendor vendor = vendors.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Vendor not found"));
 		String normalizedPhone = blankToNull(phone);
 		requirePhoneForChat(destination, normalizedPhone);
-		vendor.update(name.trim(), normalizedPhone, destination, active);
+		vendor.update(name.trim(), normalizedPhone, destination, requireSection(sectionId), active);
 		return vendor;
 	}
 
@@ -72,6 +97,14 @@ public class MasterDataService {
 		} else {
 			link.assign(vendor);
 		}
+	}
+
+	private FormSection requireSection(Long sectionId) {
+		if (sectionId == null) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Choose a section");
+		}
+		return sections.findById(sectionId)
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
 	}
 
 	private static void requirePhoneForChat(Destination destination, String phone) {

@@ -32,7 +32,7 @@ const icons = {
   salary: Wallet,
   rawMaterialPrice: IndianRupee,
   vendorHeading: Store,
-  sectionOwner: Layers,
+  sectionsHeading: Layers,
   dailyCutoffs: Clock,
 };
 
@@ -62,7 +62,7 @@ const adminGroup = {
   items: [
     { to: "/prices", key: "rawMaterialPrice" },
     { to: "/vendors", key: "vendorHeading" },
-    { to: "/sections", key: "sectionOwner" },
+    { to: "/sections", key: "sectionsHeading" },
     { to: "/cutoffs", key: "dailyCutoffs" },
   ],
 };

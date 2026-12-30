@@ -28,13 +28,37 @@ public class ExtractionJob {
 	@Column(nullable = false)
 	private JobStatus status = JobStatus.QUEUED;
 
+	private String model;
+
+	@Column(name = "result_json")
+	private String resultJson;
+
+	private String error;
+
 	@Column(name = "created_at", nullable = false)
 	private Instant createdAt = Instant.now();
+
+	@Column(name = "finished_at")
+	private Instant finishedAt;
 
 	protected ExtractionJob() {
 	}
 
 	public ExtractionJob(StoredImage image) {
 		this.image = image;
+	}
+
+	public void done(String model, String text) {
+		this.status = JobStatus.DONE;
+		this.model = model;
+		this.resultJson = text;
+		this.error = null;
+		this.finishedAt = Instant.now();
+	}
+
+	public void failed(String error) {
+		this.status = JobStatus.FAILED;
+		this.error = error;
+		this.finishedAt = Instant.now();
 	}
 }

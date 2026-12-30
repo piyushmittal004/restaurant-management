@@ -14,7 +14,7 @@ Do not add a guest POS, kitchen display, floor plan, or WhatsApp inbox. Those la
 
 Do not store an Aadhaar number. The staff record has a submitted yes/no only.
 
-Do not OCR a photo unless the task asks for reading. Uploads store the image and queue an extraction job.
+Purchase-order photos are read and confirmed as plain text. Do not OCR a bill or expense-sheet photo unless the task asks for reading. Those uploads store the image and queue an extraction job.
 
 A manager can submit attendance only on that Asia/Kolkata calendar day, and a submitted mark cannot be changed by the manager. Only an admin changes submitted attendance or marks a past day. Only an admin adds, edits, or removes staff. A week is Monday to Sunday. One weekly off on the dedicated day is blue. Any other weekly off that week is red.
 

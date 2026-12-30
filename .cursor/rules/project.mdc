@@ -9,7 +9,7 @@ Read `docs/HANDOVER.md`, then `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/TASKS
 
 This app is the manager's paper day: purchase-order photo, vendor bills, expense sheet, staff, and attendance. Kitchen has no login. Vendors stay on WhatsApp.
 
-Do not build a guest POS, kitchen display, floor plan, or WhatsApp inbox. Do not store an Aadhaar number. Do not OCR an upload unless the task asks for reading.
+Do not build a guest POS, kitchen display, floor plan, or WhatsApp inbox. Do not store an Aadhaar number. Purchase-order photos are read and confirmed. Do not OCR a bill or expense-sheet upload unless the task asks for reading.
 
 A manager can submit attendance only on that Asia/Kolkata calendar day, and a submitted mark cannot be changed by the manager. Only an admin changes submitted attendance or marks a past day. Only an admin adds, edits, or removes staff. One weekly off on the dedicated Monday–Sunday day is valid. Any other weekly off that week is invalid.
 

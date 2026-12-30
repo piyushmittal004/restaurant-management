@@ -215,7 +215,8 @@ button {
 }
 
 input:where(:not([type="checkbox"], [type="file"], [type="radio"])),
-select {
+select,
+textarea {
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
@@ -225,6 +226,12 @@ select {
   color: var(--ink);
   font-size: 1rem;
   font-weight: 500;
+}
+
+textarea {
+  min-height: 140px;
+  resize: vertical;
+  line-height: 1.45;
 }
 
 button:where(:not(.menu-button, .menu-item, .linkish, .filter, .choice, .backdrop, .lang-switch, .ui-btn)) {
@@ -325,6 +332,13 @@ button.linkish.danger {
   object-fit: contain;
 }
 
+.order-card .paper,
+.order-card .paper-skeleton {
+  width: auto;
+  max-width: 100%;
+  max-height: 240px;
+}
+
 .paper-skeleton {
   height: 180px;
 }
@@ -382,6 +396,30 @@ label.camera span {
 
 label.camera input:disabled + span {
   opacity: 0.5;
+}
+
+.order-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.order-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.order-card h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.order-text {
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+  font: inherit;
+  font-weight: 600;
 }
 
 .filters,
@@ -749,14 +787,31 @@ table.report .count {
   font-weight: 700;
 }
 
-@media (min-width: 900px) {
-  .payable-inline {
-    display: none;
-  }
+
+.payable-inline.negative {
+  color: var(--alert);
+}
+
+.duty-group > .split {
+  margin-top: 12px;
+}
+
+.duty-group > .split .cards {
+  margin-top: 0;
 }
 
 table.report .payable {
   font-weight: 700;
+}
+
+table.report .negative {
+  color: var(--alert);
+}
+
+table.report button.linkish {
+  display: block;
+  padding-left: 0;
+  font-size: 0.8125rem;
 }
 
 .month-tabs,

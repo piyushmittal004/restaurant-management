@@ -29,4 +29,12 @@ class DayWindowRulesTest {
 	void staysOpenWhenNoCutoffHasBeenSet() {
 		assertTrue(DayWindowRules.isOpen(LocalDateTime.of(2026, 10, 12, 23, 59), day, null, null));
 	}
+
+	@Test
+	void purchaseOrdersStayOpenUntilMidnight() {
+		assertTrue(DayWindowRules.purchaseOrderOpen(day.atTime(23, 59), day, null));
+		assertFalse(DayWindowRules.purchaseOrderOpen(day.plusDays(1).atStartOfDay(), day, null));
+		assertTrue(DayWindowRules.purchaseOrderOpen(day.plusDays(1).atTime(9, 0), day, day.plusDays(1).atTime(10, 0)));
+		assertFalse(DayWindowRules.purchaseOrderOpen(day.minusDays(1).atTime(12, 0), day, null));
+	}
 }

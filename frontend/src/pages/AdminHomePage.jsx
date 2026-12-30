@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
-  assignSection,
+  createSection,
   createVendor,
+  updateSection,
   getItems,
   getRates,
   getSections,
@@ -35,7 +36,7 @@ function formatDate(value, language) {
 const screenTitle = {
   prices: "rawMaterialPrice",
   vendors: "vendorHeading",
-  sections: "sectionOwner",
+  sections: "sectionsHeading",
   cutoffs: "dailyCutoffs",
 };
 
@@ -46,9 +47,8 @@ export default function AdminHomePage({ screen }) {
   const [sections, setSections] = useState([]);
   const [items, setItems] = useState([]);
   const [rates, setRates] = useState([]);
-  const [vendorForm, setVendorForm] = useState({ id: null, name: "", phone: "", destination: "GROUP", active: true });
-  const [sectionId, setSectionId] = useState("");
-  const [sectionVendorId, setSectionVendorId] = useState("");
+  const [vendorForm, setVendorForm] = useState({ id: null, name: "", phone: "", destination: "GROUP", sectionId: "", active: true });
+  const [sectionForm, setSectionForm] = useState({ id: null, name: "" });
   const [rateForm, setRateForm] = useState({
     vendorId: "",
     itemId: "",
@@ -105,7 +105,7 @@ export default function AdminHomePage({ screen }) {
     setError("");
     try {
       await saveCutoffs({
-        poCutoff: settings.poCutoff || null,
+        poCutoff: null,
         billCutoff: settings.billCutoff || null,
       });
       toast.success(t("cutoffSaved"));
@@ -123,6 +123,7 @@ export default function AdminHomePage({ screen }) {
           name: vendorForm.name,
           phone: vendorForm.phone,
           destination: vendorForm.destination,
+          sectionId: Number(vendorForm.sectionId),
           active: vendorForm.active,
         });
       } else {
@@ -130,9 +131,10 @@ export default function AdminHomePage({ screen }) {
           name: vendorForm.name,
           phone: vendorForm.phone,
           destination: vendorForm.destination,
+          sectionId: Number(vendorForm.sectionId),
         });
       }
-      setVendorForm({ id: null, name: "", phone: "", destination: "GROUP", active: true });
+      setVendorForm({ id: null, name: "", phone: "", destination: "GROUP", sectionId: "", active: true });
       await load();
       toast.success(t(vendorForm.id ? "vendorUpdated" : "vendorSaved"));
     } catch (caught) {
@@ -140,13 +142,19 @@ export default function AdminHomePage({ screen }) {
     }
   }
 
-  async function onAssign(event) {
+  async function onSection(event) {
     event.preventDefault();
     setError("");
+    const editing = Boolean(sectionForm.id);
     try {
-      await assignSection(sectionId, sectionVendorId ? Number(sectionVendorId) : null);
+      if (editing) {
+        await updateSection(sectionForm.id, sectionForm.name);
+      } else {
+        await createSection(sectionForm.name);
+      }
+      setSectionForm({ id: null, name: "" });
       await load();
-      toast.success(t("sectionSaved"));
+      toast.success(t(editing ? "sectionUpdated" : "sectionSaved"));
     } catch (caught) {
       setError(caught.message);
     }
@@ -196,14 +204,7 @@ export default function AdminHomePage({ screen }) {
       <form onSubmit={onCutoffs} className="panel">
         <h2>{t("dailyCutoffs")}</h2>
         <p>{t("cutoffHint")}</p>
-        <label>
-          {t("purchaseOrder")}
-          <input
-            type="time"
-            value={settings.poCutoff}
-            onChange={(event) => setSettings({ ...settings, poCutoff: event.target.value })}
-          />
-        </label>
+        <p className="hint">{t("purchaseOrderMidnight")}</p>
         <label>
           {t("vendorBills")}
           <input
@@ -264,6 +265,21 @@ export default function AdminHomePage({ screen }) {
             <option value="CHAT">{t("directChat")}</option>
           </select>
         </label>
+        <label>
+          {t("section")}
+          <select
+            value={vendorForm.sectionId}
+            onChange={(event) => setVendorForm({ ...vendorForm, sectionId: event.target.value })}
+            required
+          >
+            <option value="">{t("chooseSection")}</option>
+            {sections.map((section) => (
+              <option key={section.id} value={section.id}>
+                {translateSection(language, section.name)}
+              </option>
+            ))}
+          </select>
+        </label>
         {vendorForm.id ? (
           <label className="check">
             <span>{t("active")}</span>
@@ -279,7 +295,7 @@ export default function AdminHomePage({ screen }) {
           <button
             type="button"
             className="linkish"
-            onClick={() => setVendorForm({ id: null, name: "", phone: "", destination: "GROUP", active: true })}
+            onClick={() => setVendorForm({ id: null, name: "", phone: "", destination: "GROUP", sectionId: "", active: true })}
           >
             {t("cancel")}
           </button>
@@ -291,6 +307,7 @@ export default function AdminHomePage({ screen }) {
           <thead>
             <tr>
               <th>{t("vendor")}</th>
+              <th>{t("section")}</th>
               <th>{t("mobile")}</th>
               <th>{t("whatsapp")}</th>
               <th></th>
@@ -303,6 +320,7 @@ export default function AdminHomePage({ screen }) {
                   {vendor.name}
                   {vendor.active ? "" : ` (${t("inactive")})`}
                 </td>
+                <td>{vendor.sectionName ? translateSection(language, vendor.sectionName) : t("noSection")}</td>
                 <td>{vendor.phone || ""}</td>
                 <td>{vendor.destination === "CHAT" ? t("directChat") : t("group")}</td>
                 <td>
@@ -315,6 +333,7 @@ export default function AdminHomePage({ screen }) {
                         name: vendor.name,
                         phone: vendor.phone || "",
                         destination: vendor.destination,
+                        sectionId: vendor.sectionId ? String(vendor.sectionId) : "",
                         active: vendor.active,
                       })
                     }
@@ -331,33 +350,58 @@ export default function AdminHomePage({ screen }) {
       ) : null}
 
       {ready && screen === "sections" ? (
-      <form onSubmit={onAssign} className="panel">
-        <h2>{t("sectionOwner")}</h2>
+      <div className="split">
+      <form onSubmit={onSection} className="panel">
+        <h2>{sectionForm.id ? t("editSection") : t("sectionsHeading")}</h2>
+        <p className="hint">{t("sectionHint")}</p>
         <label>
           {t("section")}
-          <select value={sectionId} onChange={(event) => setSectionId(event.target.value)} required>
-            <option value="">{t("chooseSection")}</option>
-            {sections.map((section) => (
-              <option key={section.id} value={section.id}>
-                {translateSection(language, section.name)}
-                {section.vendorName ? ` — ${section.vendorName}` : ""}
-              </option>
-            ))}
-          </select>
+          <input
+            value={sectionForm.name}
+            onChange={(event) => setSectionForm({ ...sectionForm, name: event.target.value })}
+            required
+          />
         </label>
-        <label>
-          {t("vendor")}
-          <select value={sectionVendorId} onChange={(event) => setSectionVendorId(event.target.value)}>
-            <option value="">{t("noVendor")}</option>
-            {vendors.map((vendor) => (
-              <option key={vendor.id} value={vendor.id}>
-                {vendor.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit">{t("assign")}</button>
+        <button type="submit">{sectionForm.id ? t("saveSection") : t("addSection")}</button>
+        {sectionForm.id ? (
+          <button type="button" className="linkish" onClick={() => setSectionForm({ id: null, name: "" })}>
+            {t("cancel")}
+          </button>
+        ) : null}
       </form>
+      {sections.length > 0 ? (
+        <table>
+          <thead>
+            <tr>
+              <th>{t("section")}</th>
+              <th>{t("vendor")}</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {sections.map((section) => (
+              <tr key={section.id}>
+                <td>{translateSection(language, section.name)}</td>
+                <td>
+                  {(section.vendors || []).length > 0
+                    ? section.vendors.map((vendor) => vendor.name).join(", ")
+                    : t("noVendor")}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="linkish"
+                    onClick={() => setSectionForm({ id: section.id, name: section.name })}
+                  >
+                    {t("edit")}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+      </div>
       ) : null}
 
       {ready && screen === "prices" ? (

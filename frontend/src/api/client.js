@@ -80,6 +80,14 @@ export function getSections() {
   return request("/api/sections");
 }
 
+export function createSection(name) {
+  return request("/api/sections", { method: "POST", body: JSON.stringify({ name }) });
+}
+
+export function updateSection(id, name) {
+  return request(`/api/sections/${id}`, { method: "PATCH", body: JSON.stringify({ name }) });
+}
+
 export function assignSection(sectionId, vendorId) {
   return request(`/api/sections/${sectionId}/vendor`, {
     method: "PUT",
@@ -114,8 +122,16 @@ export function reopenDay(date, scope, until) {
   });
 }
 
-export function getPurchaseOrder(date) {
+export function getPurchaseOrders(date) {
   return request(`/api/purchase-orders?date=${date}`);
+}
+
+export function confirmPurchaseOrder(id, text) {
+  return request(`/api/purchase-orders/${id}`, { method: "PUT", body: JSON.stringify({ text }) });
+}
+
+export function deletePurchaseOrder(id) {
+  return request(`/api/purchase-orders/${id}`, { method: "DELETE" });
 }
 
 export function getBills(date) {
@@ -139,9 +155,10 @@ export async function loadImage(id) {
   return response.blob();
 }
 
-export function uploadPurchaseOrder(businessDate, file) {
+export function uploadPurchaseOrder(businessDate, vendorId, file) {
   const body = new FormData();
   body.set("businessDate", businessDate);
+  body.set("vendorId", vendorId);
   body.set("file", file);
   return request("/api/purchase-orders", { method: "POST", body });
 }
@@ -194,6 +211,14 @@ export function submitAttendance(businessDate, entries) {
 
 export function getSalary(month) {
   return request(`/api/salary?month=${month}`);
+}
+
+export function addAdvance(advance) {
+  return request("/api/salary/advances", { method: "POST", body: JSON.stringify(advance) });
+}
+
+export function removeAdvance(id) {
+  return request(`/api/salary/advances/${id}`, { method: "DELETE" });
 }
 
 export function getAnomalies(month) {

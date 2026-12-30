@@ -6,7 +6,7 @@ This is the restaurant's daily operations app: papers, vendors, prices, staff, a
 
 ## First hour
 
-1. Export `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, and `STORAGE_DIR`, or accept the defaults in `backend/src/main/resources/application.yml`. The template is `.env.example`. The API does not load that file on its own.
+1. Export `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `JWT_SECRET`, `STORAGE_DIR`, and `GEMINI_API_KEY`, or accept the defaults in `backend/src/main/resources/application.yml`. The template is `.env.example`. The API does not load that file on its own. Without `GEMINI_API_KEY`, a purchase-order photo is stored and the order text is typed by hand.
 2. Postgres database `restaurant_management`, user `restaurant`. `docker compose up -d` if Docker is available. On this Mac the database has also been run with Homebrew Postgres because Docker was not installed.
 3. API: Java 21, from `backend`, `gradle bootRun`. Do not use `./gradlew` on this Mac until the JDK trusts `services.gradle.org`.
 4. Site: from `frontend`, `npm install` then `npm run dev`. Open http://localhost:5173.
@@ -20,7 +20,7 @@ Admin lands on Prices. Manager lands on the purchase order.
 - A manager writing past attendance gets 423, and changing a submitted mark gets 409. An admin can write past days directly.
 - A weekly-off color comes from `weeklyOffTone` on the API. Do not recompute it in the page.
 - A week is Monday through Sunday.
-- Uploading a photo must not start a reader. The job stays `QUEUED`.
+- A bill or expense-sheet upload must not start a reader. The job stays `QUEUED`. A purchase-order upload is read, then confirmed as plain text.
 - Keep `messages.en` and `messages.hi` key-for-key.
 - Catalog item names are Hindi or mixed as printed. Do not translate them in the client.
 - Guest POS, kitchen display, floor plan, and a WhatsApp inbox are specified only. They have no tables and no routes.

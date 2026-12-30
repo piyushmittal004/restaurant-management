@@ -19,6 +19,16 @@ public final class DayWindowRules {
 		return reopenedUntil != null && now.isBefore(reopenedUntil);
 	}
 
+	public static boolean purchaseOrderOpen(LocalDateTime now, LocalDate businessDate, LocalDateTime reopenedUntil) {
+		if (businessDate.isAfter(now.toLocalDate())) {
+			return false;
+		}
+		if (businessDate.equals(now.toLocalDate())) {
+			return true;
+		}
+		return reopenedUntil != null && now.isBefore(reopenedUntil);
+	}
+
 	public static boolean attendanceOpen(LocalDateTime now, LocalDate businessDate) {
 		return now.toLocalDate().equals(businessDate);
 	}

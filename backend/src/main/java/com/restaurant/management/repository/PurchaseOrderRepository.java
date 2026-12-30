@@ -2,12 +2,14 @@ package com.restaurant.management.repository;
 
 import com.restaurant.management.domain.PurchaseOrder;
 import java.time.LocalDate;
-import java.util.Optional;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PurchaseOrderRepository extends JpaRepository<PurchaseOrder, Long> {
 
-	Optional<PurchaseOrder> findByBusinessDate(LocalDate businessDate);
+	List<PurchaseOrder> findByBusinessDateOrderByIdAsc(LocalDate businessDate);
 
-	boolean existsByBusinessDate(LocalDate businessDate);
+	long countByBusinessDate(LocalDate businessDate);
+
+	boolean existsByBusinessDateAndVendorId(LocalDate businessDate, Long vendorId);
 }

@@ -15,7 +15,7 @@ public class FormSection {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(nullable = false, unique = true)
+	@Column(unique = true)
 	private String code;
 
 	@Column(nullable = false)
@@ -25,6 +25,11 @@ public class FormSection {
 	private int sortOrder;
 
 	protected FormSection() {
+	}
+
+	public FormSection(String name, int sortOrder) {
+		this.name = name;
+		this.sortOrder = sortOrder;
 	}
 
 	public Long getId() {
@@ -41,5 +46,9 @@ public class FormSection {
 
 	public int getSortOrder() {
 		return sortOrder;
+	}
+
+	public void rename(String name) {
+		this.name = name;
 	}
 }

@@ -1,7 +1,6 @@
 package com.restaurant.management.controller;
 
 import com.restaurant.management.domain.ExpenseSheet;
-import com.restaurant.management.domain.PurchaseOrder;
 import com.restaurant.management.domain.StoredImage;
 import com.restaurant.management.domain.VendorBill;
 import com.restaurant.management.service.CurrentUserService;
@@ -30,21 +29,6 @@ public class UploadController {
 	public UploadController(UploadService uploads, CurrentUserService currentUser) {
 		this.uploads = uploads;
 		this.currentUser = currentUser;
-	}
-
-	@PostMapping(value = "/purchase-orders", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-	public PurchaseOrderResponse uploadPurchaseOrder(
-		@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate businessDate,
-		@RequestParam MultipartFile file
-	) {
-		PurchaseOrder order = uploads.uploadPurchaseOrder(businessDate, file, currentUser.require());
-		return purchaseOrderResponse(order);
-	}
-
-	@GetMapping("/purchase-orders")
-	public PurchaseOrderResponse purchaseOrder(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
-		PurchaseOrder order = uploads.purchaseOrder(date);
-		return order == null ? null : purchaseOrderResponse(order);
 	}
 
 	@PostMapping(value = "/bills", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -91,15 +75,6 @@ public class UploadController {
 		return ResponseEntity.ok().contentType(mediaType).body(uploads.load(image));
 	}
 
-	private PurchaseOrderResponse purchaseOrderResponse(PurchaseOrder order) {
-		return new PurchaseOrderResponse(
-			order.getId(),
-			order.getBusinessDate(),
-			order.getStatus().name(),
-			uploads.purchaseOrderImageId(order.getId())
-		);
-	}
-
 	private ExpenseSheetResponse expenseSheetResponse(ExpenseSheet sheet) {
 		return new ExpenseSheetResponse(
 			sheet.getId(),
@@ -118,9 +93,6 @@ public class UploadController {
 			bill.getStatus().name(),
 			uploads.billImageId(bill.getId())
 		);
-	}
-
-	public record PurchaseOrderResponse(Long id, LocalDate businessDate, String status, Long imageId) {
 	}
 
 	public record ExpenseSheetResponse(Long id, LocalDate businessDate, String status, Long imageId) {

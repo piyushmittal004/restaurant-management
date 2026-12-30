@@ -14,7 +14,7 @@ Read next, in this order:
 
 ## Current state
 
-The site and API implement the manager's paper day and staff attendance. Photos are stored and an extraction job is queued. Nothing reads the handwriting.
+The site and API implement the manager's paper day and staff attendance. A purchase-order photo is read into plain text and confirmed. Bill and expense-sheet photos are stored and queued. Those photos are not read.
 
 Working screens:
 
@@ -22,7 +22,7 @@ Working screens:
 - Staff, with Working and Left filters
 - Attendance day view, and a Month switch on that screen with an Anomalies tab
 - Roster and duty roster
-- Admin: salary, prices, vendors, section owner, daily cutoffs
+- Admin: salary, prices, vendors, sections, daily cutoffs
 - English and Hindi from the top-right switch
 - Copy attendance as text, or share it to WhatsApp as a photo
 
@@ -50,7 +50,7 @@ Paste this as the first message:
 ```text
 You are picking up the restaurant management app in this workspace. Read HANDOVER.md, docs/PRD.md, docs/ARCHITECTURE.md, docs/TASKS.md, docs/DESIGN_SYSTEM.md, and .cursorrules before changing anything.
 
-This app is the manager's paper day: one purchase-order photo per date, vendor bill photos, one expense-sheet photo on the day it is dated, staff, and attendance. Admin also sets prices, vendors, section owners, and cutoffs. Kitchen has no login. Vendors stay on WhatsApp. Photos are stored and queued. Do not OCR them unless I ask.
+This app is the manager's paper day: purchase orders by section and vendor, vendor bill photos, one expense-sheet photo on the day it is dated, staff, and attendance. Admin also sets prices, vendors, sections, and cutoffs. Kitchen has no login. Vendors stay on WhatsApp. Purchase-order photos are read and confirmed. Do not OCR bill or expense-sheet photos unless I ask.
 
 A manager can submit attendance only on that Asia/Kolkata calendar day, and a submitted mark cannot be changed by the manager. Only an admin changes submitted attendance or marks a past day. Only an admin adds, edits, or removes staff. A week is Monday to Sunday. One weekly off on the dedicated day is blue. Any other weekly off that week is red. Aadhaar is a boolean. Never store the number.
 

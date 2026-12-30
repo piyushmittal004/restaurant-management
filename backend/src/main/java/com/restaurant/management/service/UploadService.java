@@ -2,14 +2,12 @@ package com.restaurant.management.service;
 
 import com.restaurant.management.domain.ExpenseSheet;
 import com.restaurant.management.domain.ExtractionJob;
-import com.restaurant.management.domain.PurchaseOrder;
 import com.restaurant.management.domain.StoredImage;
 import com.restaurant.management.domain.UserAccount;
 import com.restaurant.management.domain.VendorBill;
 import com.restaurant.management.domain.WindowScope;
 import com.restaurant.management.repository.ExpenseSheetRepository;
 import com.restaurant.management.repository.ExtractionJobRepository;
-import com.restaurant.management.repository.PurchaseOrderRepository;
 import com.restaurant.management.repository.StoredImageRepository;
 import com.restaurant.management.repository.VendorBillRepository;
 import com.restaurant.management.repository.VendorRepository;
@@ -27,7 +25,6 @@ public class UploadService {
 
 	private final WindowService windows;
 	private final FileStorage storage;
-	private final PurchaseOrderRepository purchaseOrders;
 	private final VendorBillRepository bills;
 	private final VendorRepository vendors;
 	private final StoredImageRepository images;
@@ -37,7 +34,6 @@ public class UploadService {
 	public UploadService(
 		WindowService windows,
 		FileStorage storage,
-		PurchaseOrderRepository purchaseOrders,
 		VendorBillRepository bills,
 		VendorRepository vendors,
 		StoredImageRepository images,
@@ -46,29 +42,11 @@ public class UploadService {
 	) {
 		this.windows = windows;
 		this.storage = storage;
-		this.purchaseOrders = purchaseOrders;
 		this.bills = bills;
 		this.vendors = vendors;
 		this.images = images;
 		this.jobs = jobs;
 		this.expenseSheets = expenseSheets;
-	}
-
-	@Transactional
-	public PurchaseOrder uploadPurchaseOrder(LocalDate businessDate, MultipartFile file, UserAccount actor) {
-		windows.requireOpen(businessDate, WindowScope.PURCHASE_ORDER);
-		if (purchaseOrders.existsByBusinessDate(businessDate)) {
-			throw new ResponseStatusException(HttpStatus.CONFLICT, "A purchase order for that date is already uploaded");
-		}
-		String key = storage.store(file);
-		PurchaseOrder order = purchaseOrders.save(new PurchaseOrder(businessDate, actor));
-		StoredImage image = images.save(new StoredImage(order, null, null, key, file.getContentType(), actor));
-		jobs.save(new ExtractionJob(image));
-		return order;
-	}
-
-	public PurchaseOrder purchaseOrder(LocalDate businessDate) {
-		return purchaseOrders.findByBusinessDate(businessDate).orElse(null);
 	}
 
 	@Transactional
@@ -102,10 +80,6 @@ public class UploadService {
 
 	public ExpenseSheet expenseSheet(LocalDate businessDate) {
 		return expenseSheets.findByBusinessDate(businessDate).orElse(null);
-	}
-
-	public Long purchaseOrderImageId(Long purchaseOrderId) {
-		return images.findFirstByPurchaseOrderIdOrderByIdAsc(purchaseOrderId).map(StoredImage::getId).orElse(null);
 	}
 
 	public Long billImageId(Long billId) {

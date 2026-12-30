@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSalary } from "../api/client.js";
 import { markClass } from "../attendanceColors.js";
 import AppShell from "../components/AppShell.jsx";
 import MonthPicker from "../components/MonthPicker.jsx";
+import SalaryAdvances from "../components/SalaryAdvances.jsx";
 import { TableSkeleton } from "../components/ui/skeleton.jsx";
-import { monthKey } from "../dates.js";
+import { monthKey, today } from "../dates.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 const COUNTS = [
@@ -28,6 +29,9 @@ export default function SalaryPage() {
   const [month, setMonth] = useState(monthKey());
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
+  const [advanceFor, setAdvanceFor] = useState("");
+  const advanceForm = useRef(null);
+  const shownMonth = useRef(month);
 
   useEffect(() => {
     let active = true;
@@ -50,7 +54,22 @@ export default function SalaryPage() {
   function changeMonth(next) {
     setReport(null);
     setError("");
+    setAdvanceFor("");
+    shownMonth.current = next;
     setMonth(next);
+  }
+
+  async function reload() {
+    const next = await getSalary(month);
+    if (shownMonth.current === month) {
+      setReport(next);
+    }
+  }
+
+  function startAdvance(staffId) {
+    setAdvanceFor(String(staffId));
+    advanceForm.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    advanceForm.current?.querySelector('input[inputmode="decimal"]')?.focus({ preventScroll: true });
   }
 
   const rows = report?.staff || [];
@@ -79,6 +98,10 @@ export default function SalaryPage() {
               <span className="when">{t("overtimePay")}</span>
             </li>
             <li>
+              <strong>{money(report.totalAdvance)}</strong>
+              <span className="when">{t("advanceDeducted")}</span>
+            </li>
+            <li>
               <strong>{rows.length}</strong>
               <span className="when">{t("staff")}</span>
             </li>
@@ -105,6 +128,7 @@ export default function SalaryPage() {
                 <th>{t("paidDays")}</th>
                 <th>{t("basePay")}</th>
                 <th>{t("overtimePay")}</th>
+                <th>{t("advance")}</th>
                 <th>{t("payable")}</th>
               </tr>
             </thead>
@@ -114,7 +138,12 @@ export default function SalaryPage() {
                   <th scope="row">
                     {row.name}
                     <span className="when">{[row.department, row.designation].filter(Boolean).join(" · ")}</span>
-                    <span className="payable-inline">{t("payable")}: {money(row.pay.totalPay)}</span>
+                    <span className={Number(row.payable) < 0 ? "payable-inline negative" : "payable-inline"}>{t("payable")}: {money(row.payable)}</span>
+                    {month <= monthKey(today()) ? (
+                      <button type="button" className="linkish" onClick={() => startAdvance(row.staffId)}>
+                        {t("addAdvance")}
+                      </button>
+                    ) : null}
                   </th>
                   <td>
                     {money(row.salary)}
@@ -136,7 +165,11 @@ export default function SalaryPage() {
                     {money(row.pay.overtimePay)}
                     <span className="when">{t("perHour", { amount: money(row.pay.hourlyRate) })}</span>
                   </td>
-                  <td className="payable">{money(row.pay.totalPay)}</td>
+                  <td>{money(row.advance)}</td>
+                  <td className={Number(row.payable) < 0 ? "payable negative" : "payable"}>
+                    {money(row.payable)}
+                    {Number(row.advance) > 0 ? <span className="when">{t("earnedAmount", { amount: money(row.pay.totalPay) })}</span> : null}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -152,6 +185,7 @@ export default function SalaryPage() {
                 <td>{number(sum((row) => row.pay.paidDays))}</td>
                 <td>{money(sum((row) => row.pay.basePay))}</td>
                 <td>{money(sum((row) => row.pay.overtimePay))}</td>
+                <td>{money(report.totalAdvance)}</td>
                 <td>{money(report.totalPay)}</td>
               </tr>
             </tfoot>
@@ -171,6 +205,18 @@ export default function SalaryPage() {
             {t("overtimeHours")}
           </li>
         </ul>
+      ) : null}
+      {rows.length ? (
+        <SalaryAdvances
+          key={month}
+          month={month}
+          rows={rows}
+          staffId={advanceFor}
+          onStaffChange={setAdvanceFor}
+          onSaved={reload}
+          money={money}
+          formRef={advanceForm}
+        />
       ) : null}
     </AppShell>
   );

@@ -1,13 +1,14 @@
 package com.restaurant.management.controller;
 
 import com.restaurant.management.domain.Destination;
+import com.restaurant.management.domain.FormSection;
 import com.restaurant.management.domain.Vendor;
-import com.restaurant.management.domain.VendorSection;
 import com.restaurant.management.service.MasterDataService;
 import com.restaurant.management.service.RateService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,24 +40,49 @@ public class CatalogController {
 	@PostMapping("/vendors")
 	@PreAuthorize("hasRole('ADMIN')")
 	public VendorResponse createVendor(@Valid @RequestBody VendorRequest request) {
-		return VendorResponse.from(masterData.createVendor(request.name(), request.phone(), request.destination()));
+		return VendorResponse.from(masterData.createVendor(request.name(), request.phone(), request.destination(), request.sectionId()));
 	}
 
 	@PatchMapping("/vendors/{id}")
 	@PreAuthorize("hasRole('ADMIN')")
 	public VendorResponse updateVendor(@PathVariable Long id, @Valid @RequestBody VendorUpdate request) {
-		return VendorResponse.from(masterData.updateVendor(id, request.name(), request.phone(), request.destination(), request.active()));
+		return VendorResponse.from(masterData.updateVendor(
+			id,
+			request.name(),
+			request.phone(),
+			request.destination(),
+			request.sectionId(),
+			request.active()
+		));
 	}
 
 	@GetMapping("/sections")
 	public List<SectionResponse> sections() {
-		var links = masterData.links();
-		return masterData.sections().stream().map(section -> {
-			VendorSection link = links.stream().filter(item -> item.getSection().getId().equals(section.getId())).findFirst().orElse(null);
-			Long vendorId = link == null ? null : link.getVendor().getId();
-			String vendorName = link == null ? null : link.getVendor().getName();
-			return new SectionResponse(section.getId(), section.getCode(), section.getName(), vendorId, vendorName);
-		}).toList();
+		List<Vendor> vendors = masterData.vendors();
+		return masterData.sections().stream().map(section -> new SectionResponse(
+			section.getId(),
+			section.getCode(),
+			section.getName(),
+			vendors.stream()
+				.filter(vendor -> vendor.getSection() != null && vendor.getSection().getId().equals(section.getId()))
+				.map(vendor -> new SectionVendor(vendor.getId(), vendor.getName(), vendor.isActive()))
+				.toList()
+		)).toList();
+	}
+
+	@PostMapping("/sections")
+	@PreAuthorize("hasRole('ADMIN')")
+	public SectionResponse createSection(@Valid @RequestBody SectionRequest request) {
+		FormSection section = masterData.createSection(request.name());
+		return new SectionResponse(section.getId(), section.getCode(), section.getName(), List.of());
+	}
+
+	@PatchMapping("/sections/{id}")
+	@PreAuthorize("hasRole('ADMIN')")
+	public SectionResponse renameSection(@PathVariable Long id, @Valid @RequestBody SectionRequest request) {
+		FormSection section = masterData.renameSection(id, request.name());
+		return sections().stream().filter(item -> item.id().equals(section.getId())).findFirst()
+			.orElse(new SectionResponse(section.getId(), section.getCode(), section.getName(), List.of()));
 	}
 
 	@PutMapping("/sections/{id}/vendor")
@@ -75,7 +101,8 @@ public class CatalogController {
 	public record VendorRequest(
 		@NotBlank(message = "Vendor name is required") String name,
 		String phone,
-		@NotNull(message = "Choose a WhatsApp destination") Destination destination
+		@NotNull(message = "Choose a WhatsApp destination") Destination destination,
+		@NotNull(message = "Choose a section") Long sectionId
 	) {
 	}
 
@@ -83,17 +110,45 @@ public class CatalogController {
 		@NotBlank(message = "Vendor name is required") String name,
 		String phone,
 		@NotNull Destination destination,
+		@NotNull(message = "Choose a section") Long sectionId,
 		boolean active
 	) {
 	}
 
-	public record VendorResponse(Long id, String name, String phone, Destination destination, boolean active) {
+	public record VendorResponse(
+		Long id,
+		String name,
+		String phone,
+		Destination destination,
+		Long sectionId,
+		String sectionName,
+		boolean active
+	) {
 		static VendorResponse from(Vendor vendor) {
-			return new VendorResponse(vendor.getId(), vendor.getName(), vendor.getPhone(), vendor.getDestination(), vendor.isActive());
+			FormSection section = vendor.getSection();
+			return new VendorResponse(
+				vendor.getId(),
+				vendor.getName(),
+				vendor.getPhone(),
+				vendor.getDestination(),
+				section == null ? null : section.getId(),
+				section == null ? null : section.getName(),
+				vendor.isActive()
+			);
 		}
 	}
 
-	public record SectionResponse(Long id, String code, String name, Long vendorId, String vendorName) {
+	public record SectionRequest(
+		@NotBlank(message = "Section name is required")
+		@Size(max = 120, message = "Section name is too long")
+		String name
+	) {
+	}
+
+	public record SectionResponse(Long id, String code, String name, List<SectionVendor> vendors) {
+	}
+
+	public record SectionVendor(Long id, String name, boolean active) {
 	}
 
 	public record SectionAssignment(Long vendorId) {

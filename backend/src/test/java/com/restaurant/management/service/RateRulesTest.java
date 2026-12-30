@@ -18,7 +18,7 @@ class RateRulesTest {
 	void copiesTheLatestPriceOnOrBeforeTheDay() throws Exception {
 		CatalogItem item = new CatalogItem();
 		setId(item, 5L);
-		Vendor vendor = new Vendor("Dairy", "9999999999", com.restaurant.management.domain.Destination.CHAT);
+		Vendor vendor = new Vendor("Dairy", "9999999999", com.restaurant.management.domain.Destination.CHAT, null);
 		ItemRate older = new ItemRate(item, vendor, new BigDecimal("59.00"), "kg", LocalDate.of(2026, 10, 1), null);
 		ItemRate newer = new ItemRate(item, vendor, new BigDecimal("62.00"), "kg", LocalDate.of(2026, 10, 10), null);
 		ItemRate future = new ItemRate(item, vendor, new BigDecimal("70.00"), "kg", LocalDate.of(2026, 10, 20), null);

@@ -5,13 +5,13 @@ Done means the behavior is in the running app. Open means it was agreed and not 
 ## Done
 
 - Sign in for admin and manager, English and Hindi, hamburger menu
-- Purchase-order photo, one per business date, with the cutoff window
+- Purchase orders by section and vendor, with a photo, AI reading, confirm, and Copy
 - Vendor bill photos, many per day, vendor required, inactive vendors hidden
 - Expense-sheet photo, one per business date, only on the dated day
-- Photos stored and an extraction job queued. No reader
+- Bill and expense-sheet photos stored and an extraction job queued. Those photos are not read
 - Vendor create and edit. Prices and old bills stay on the same vendor
-- Section owner, raw-material price with an effective date, daily cutoffs
-- Admin reopen for purchase order and bills
+- Admin-managed sections, vendor section, raw-material price with an effective date, daily cutoffs
+- Purchase orders lock at midnight. Admin reopen for purchase order and bills
 - Staff add, edit, remove, Working and Left filters
 - Staff department, with designation choices for that department and Add new on both
 - Attendance day view, month view switched from attendance, roster
@@ -19,6 +19,7 @@ Done means the behavior is in the running app. Open means it was agreed and not 
 - Weekly-off blue and red, overtime hours
 - Color for every attendance status
 - Monthly salary report for the admin
+- Admin-only salary advances, deducted from that month's salary
 - Anomalies tab on the attendance month view
 - Copy attendance as text, or share it to WhatsApp as a photo
 - Admin-only staff changes; manager submits today's attendance once, and only an admin changes submitted or past attendance
@@ -26,8 +27,8 @@ Done means the behavior is in the running app. Open means it was agreed and not 
 
 ## Open
 
-- Read a purchase order, bill, or expense sheet, then let the manager confirm the lines
-- Split a confirmed order by vendor and prepare the WhatsApp text. Open WhatsApp when the vendor destination is `CHAT` and a phone exists
+- Read a bill or expense sheet, then let the manager confirm the lines
+- Open WhatsApp with a confirmed vendor order when the vendor destination is `CHAT` and a phone exists
 - Create and edit catalog items
 - Read the sales boxes on the expense sheet
 - Compare expense lines with the day's bills

@@ -65,10 +65,9 @@ public class WindowService {
 		AppSetting setting = settings();
 		LocalDateTime now = LocalDateTime.now(ZoneId.of(setting.getTimezone()));
 		var day = days.findById(businessDate).orElse(null);
-		boolean purchaseOrderOpen = DayWindowRules.isOpen(
+		boolean purchaseOrderOpen = DayWindowRules.purchaseOrderOpen(
 			now,
 			businessDate,
-			setting.getPoCutoff(),
 			day == null ? null : day.getPoReopenedUntil()
 		);
 		boolean billOpen = DayWindowRules.isOpen(
@@ -85,7 +84,7 @@ public class WindowService {
 			setting.getBillCutoff(),
 			purchaseOrderOpen,
 			billOpen,
-			purchaseOrders.existsByBusinessDate(businessDate),
+			purchaseOrders.countByBusinessDate(businessDate) > 0,
 			bills.findByUploadedOnOrderByCreatedAtAsc(businessDate).size(),
 			businessDate.equals(LocalDate.now(ZoneId.of(setting.getTimezone()))),
 			expenseSheets.existsByBusinessDate(businessDate),

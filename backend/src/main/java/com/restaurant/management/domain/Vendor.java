@@ -5,8 +5,11 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -26,16 +29,21 @@ public class Vendor {
 	@Column(nullable = false)
 	private Destination destination;
 
+	@ManyToOne(fetch = FetchType.EAGER)
+	@JoinColumn(name = "section_id")
+	private FormSection section;
+
 	@Column(nullable = false)
 	private boolean active = true;
 
 	protected Vendor() {
 	}
 
-	public Vendor(String name, String phone, Destination destination) {
+	public Vendor(String name, String phone, Destination destination, FormSection section) {
 		this.name = name;
 		this.phone = phone;
 		this.destination = destination;
+		this.section = section;
 	}
 
 	public Long getId() {
@@ -54,14 +62,19 @@ public class Vendor {
 		return destination;
 	}
 
+	public FormSection getSection() {
+		return section;
+	}
+
 	public boolean isActive() {
 		return active;
 	}
 
-	public void update(String name, String phone, Destination destination, boolean active) {
+	public void update(String name, String phone, Destination destination, FormSection section, boolean active) {
 		this.name = name;
 		this.phone = phone;
 		this.destination = destination;
+		this.section = section;
 		this.active = active;
 	}
 }
